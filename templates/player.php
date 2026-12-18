@@ -8,6 +8,9 @@
 </head>
 <body class="player-page">
   <main class="player-shell" style="--player-accent: <?= safe_html($campaign['player_color']) ?>;">
+    <?php if ($campaign['player_headline'] !== ''): ?>
+      <h1 class="player-headline"><?= safe_html($campaign['player_headline']) ?></h1>
+    <?php endif; ?>
     <div
       class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"
     >

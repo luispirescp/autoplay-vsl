@@ -50,6 +50,11 @@
         <form class="appearance-form" method="post" action="/campaign/player-settings">
           <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
           <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
+          <label class="appearance-headline">
+            <span>Headline (opcional)</span>
+            <input id="player-headline" name="player_headline" type="text" maxlength="180" value="<?= safe_html($campaign['player_headline']) ?>" placeholder="Uma frase para apresentar seu vídeo">
+            <small>Será exibida acima do vídeo.</small>
+          </label>
           <label class="appearance-color">
             <span>Cor de destaque</span>
             <input id="player-color" name="player_color" type="color" value="<?= safe_html($campaign['player_color']) ?>">
@@ -74,22 +79,25 @@
           <div><p class="eyebrow">PRÉVIA</p><h2>Veja como ficará</h2></div>
         </div>
         <div class="player-preview-stage">
-          <div
-            class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"
-            style="--player-accent: <?= safe_html($campaign['player_color']) ?>;"
-            data-player-preview
-          >
-            <video data-player-preview-video controls playsinline preload="metadata">
-              <source src="<?= safe_html($campaign['video_url']) ?>">
-              Seu navegador não suporta vídeo HTML5.
-            </video>
-            <button
-              class="big-play-button"
-              type="button"
-              aria-label="Reproduzir prévia"
-              data-player-preview-play
-              <?= (int) $campaign['player_big_play'] ? '' : 'hidden' ?>
-            >▶</button>
+          <div class="player-preview-content">
+            <h3 class="player-preview-headline" data-player-preview-headline <?= $campaign['player_headline'] === '' ? 'hidden' : '' ?>><?= safe_html($campaign['player_headline']) ?></h3>
+            <div
+              class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"
+              style="--player-accent: <?= safe_html($campaign['player_color']) ?>;"
+              data-player-preview
+            >
+              <video data-player-preview-video controls playsinline preload="metadata">
+                <source src="<?= safe_html($campaign['video_url']) ?>">
+                Seu navegador não suporta vídeo HTML5.
+              </video>
+              <button
+                class="big-play-button"
+                type="button"
+                aria-label="Reproduzir prévia"
+                data-player-preview-play
+                <?= (int) $campaign['player_big_play'] ? '' : 'hidden' ?>
+              >▶</button>
+            </div>
           </div>
         </div>
       </article>

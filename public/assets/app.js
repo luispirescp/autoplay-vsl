@@ -34,6 +34,8 @@
     const roundedInput = document.getElementById('player-rounded');
     const shadowInput = document.getElementById('player-shadow');
     const bigPlayInput = document.getElementById('player-big-play');
+    const headlineInput = document.getElementById('player-headline');
+    const previewHeadline = document.querySelector('[data-player-preview-headline]');
     const previewVideo = preview.querySelector('[data-player-preview-video]');
     const previewPlayButton = preview.querySelector('[data-player-preview-play]');
 
@@ -42,12 +44,15 @@
       preview.classList.toggle('rounded', roundedInput.checked);
       preview.classList.toggle('shadow', shadowInput.checked);
       previewPlayButton.hidden = !bigPlayInput.checked || !previewVideo.paused;
+      previewHeadline.textContent = headlineInput.value.trim();
+      previewHeadline.hidden = headlineInput.value.trim() === '';
     }
 
     colorInput.addEventListener('input', updatePreview);
     roundedInput.addEventListener('change', updatePreview);
     shadowInput.addEventListener('change', updatePreview);
     bigPlayInput.addEventListener('change', updatePreview);
+    headlineInput.addEventListener('input', updatePreview);
     previewPlayButton.addEventListener('click', function () {
       previewVideo.play().catch(function (error) {
         console.error('Unable to play the preview video.', error);

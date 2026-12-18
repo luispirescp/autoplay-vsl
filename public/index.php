@@ -170,6 +170,13 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
         exit;
     }
 
+    $playerHeadline = trim((string) ($_POST['player_headline'] ?? ''));
+    if (strlen($playerHeadline) > 720 || preg_match('/^[^\r\n]{0,180}$/u', $playerHeadline) !== 1) {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'A headline pode ter até 180 caracteres e não pode ter quebra de linha.'];
+        header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
+        exit;
+    }
+
     $playerColor = trim((string) ($_POST['player_color'] ?? ''));
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $playerColor)) {
         $_SESSION['flash'] = ['type' => 'error', 'message' => 'Escolha uma cor válida para o player.'];
@@ -180,12 +187,14 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
     db()->execute(
         'UPDATE campaigns
          SET player_color = :player_color,
+             player_headline = :player_headline,
              player_rounded = :player_rounded,
              player_shadow = :player_shadow,
              player_big_play = :player_big_play
          WHERE id = :id',
         [
             'player_color' => strtolower($playerColor),
+            'player_headline' => $playerHeadline,
             'player_rounded' => isset($_POST['player_rounded']) ? 1 : 0,
             'player_shadow' => isset($_POST['player_shadow']) ? 1 : 0,
             'player_big_play' => isset($_POST['player_big_play']) ? 1 : 0,
