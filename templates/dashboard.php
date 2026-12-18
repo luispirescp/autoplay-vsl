@@ -28,17 +28,12 @@
       <section class="empty-state">
         <div class="empty-icon">▶</div>
         <h2>Crie sua primeira VSL</h2>
-        <p>Envie o vídeo, copie a URL pública gerada e informe esse link na configuração da sua checkout Cakto.</p>
+        <p>O vídeo toca no AutoPlayer para registrar a audiência. O botão da VSL leva o visitante ao checkout Cakto.</p>
         <button class="button primary" type="button" onclick="document.getElementById('new-campaign').showModal()">Criar campanha</button>
       </section>
     <?php else: ?>
       <section class="campaign-grid">
         <?php foreach ($campaigns as $campaign): ?>
-          <?php
-            $playCount = (int) $campaign['play_count'];
-            $completionCount = (int) $campaign['completion_count'];
-            $retention = $playCount > 0 ? round(($completionCount / $playCount) * 100) : 0;
-          ?>
           <article class="campaign-card">
             <div class="card-top">
               <div>
@@ -50,18 +45,18 @@
             <div class="metrics-row">
               <div><strong><?= format_number((int) $campaign['visitor_count']) ?></strong><span>Visitantes</span></div>
               <div><strong><?= format_number((int) $campaign['play_count']) ?></strong><span>Play</span></div>
-              <div><strong><?= $retention ?>%</strong><span>Retenção</span></div>
+              <div><strong><?= format_number((int) $campaign['checkout_click_count']) ?></strong><span>Cliques no checkout</span></div>
             </div>
             <div class="card-footer">
               <div>
-                <span>URL pública do player</span>
+                <span>URL da VSL rastreada</span>
                 <code><?= safe_html(base_url() . '/p/' . $campaign['slug']) ?></code>
               </div>
               <button class="copy-button" type="button" data-copy="<?= safe_html(base_url() . '/p/' . $campaign['slug']) ?>">Copiar</button>
             </div>
             <div class="card-footer">
               <div>
-                <span>URL direta do vídeo (Cakto)</span>
+                <span>MP4 direto (sem tracking)</span>
                 <code><?= safe_html(base_url() . $campaign['video_url']) ?></code>
               </div>
               <button class="copy-button" type="button" data-copy="<?= safe_html(base_url() . $campaign['video_url']) ?>">Copiar</button>
@@ -83,8 +78,12 @@
         Nome da campanha
         <input name="name" placeholder="Ex.: VSL Produto Principal" required>
       </label>
+      <label>
+        Link do checkout Cakto
+        <input name="checkout_url" type="url" placeholder="https://pay.cakto.com.br/..." required>
+      </label>
       <div class="upload-hint">
-        O link não é preenchido aqui: após criar a campanha, copie a URL do player e cole nas configurações do checkout Cakto.
+        A URL da VSL abre o player rastreado. O visitante usa o botão abaixo do vídeo para ir ao checkout.
       </div>
       <label class="upload-zone" id="upload-zone">
         <input id="video-input" name="video" type="file" accept="video/mp4,video/webm,video/quicktime" required>

@@ -28,6 +28,23 @@
     }).catch(function () {});
   }
 
+  const checkoutCta = document.getElementById('checkout-cta');
+  if (checkoutCta && window.AUTOPLAYER.checkoutUrl) {
+    checkoutCta.addEventListener('click', function () {
+      send('checkout_click', video.currentTime, video.duration);
+    });
+
+    try {
+      const checkoutUrl = new URL(window.AUTOPLAYER.checkoutUrl);
+      new URLSearchParams(window.location.search).forEach(function (value, key) {
+        checkoutUrl.searchParams.set(key, value);
+      });
+      checkoutCta.href = checkoutUrl.toString();
+    } catch (error) {
+      console.error('Invalid checkout URL configured for campaign.', error);
+    }
+  }
+
   video.addEventListener('play', function () {
     if (!sent.has('play')) {
       send('play', video.currentTime, video.duration);

@@ -113,4 +113,14 @@ function initialize_database(): void
             db()->query($statement);
         }
     }
+
+    $hasCheckoutUrl = $engine === 'mysql'
+        ? db()->fetch("SHOW COLUMNS FROM campaigns LIKE 'checkout_url'") !== false
+        : in_array('checkout_url', array_column(db()->fetchAll('PRAGMA table_info(campaigns)'), 'name'), true);
+
+    if (!$hasCheckoutUrl) {
+        db()->query($engine === 'mysql'
+            ? "ALTER TABLE campaigns ADD checkout_url VARCHAR(1000) NOT NULL DEFAULT ''"
+            : "ALTER TABLE campaigns ADD COLUMN checkout_url TEXT NOT NULL DEFAULT ''");
+    }
 }

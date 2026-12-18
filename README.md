@@ -1,6 +1,6 @@
 # AutoPlayer Control
 
-Aplicação PHP para hospedar VSLs, gerar URLs públicas de player/vídeo e acompanhar o progresso da audiência. O banco MySQL pode ficar na Hostinger; credenciais são configuradas no servidor e não devem ser publicadas no GitHub.
+Aplicação PHP para hospedar VSLs, registrar o progresso da audiência e encaminhar visitantes ao checkout Cakto. O banco MySQL pode ficar na Hostinger; credenciais são configuradas no servidor e não devem ser publicadas no GitHub.
 
 ## Requisitos
 
@@ -28,4 +28,4 @@ Sem `DB_DSN`, o projeto usa SQLite local e a senha inicial é `admin`.
 5. Habilite HTTPS e mod_rewrite. Configure `upload_max_filesize` e `post_max_size` para os limites desejados (o formulário limita o vídeo a 500 MB).
 6. Acesse o domínio/subdomínio e entre com a senha definida em `APP_PASSWORD`. As tabelas são criadas automaticamente no primeiro acesso.
 
-Depois de criar uma campanha, copie a URL pública correspondente e configure-a no campo de URL de VSL da Cakto. Não inclua credenciais do banco no repositório.
+O vídeo é exibido na página pública do AutoPlayer para que os eventos de reprodução sejam registrados. O botão da página leva ao checkout Cakto configurado na campanha. Não use a URL HTML do player no campo de vídeo nativo do checkout; esse campo recebe uma URL de mídia. Não inclua credenciais do banco no repositório.

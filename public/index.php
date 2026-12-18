@@ -64,7 +64,7 @@ if ($path === '/api/event' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $campaignId = (int) ($body['campaign_id'] ?? 0);
     $eventType = trim((string) ($body['event_type'] ?? ''));
-    $allowedEvents = ['play', 'pause', 'progress', 'quarter', 'half', 'three_quarters', 'complete', 'heartbeat'];
+    $allowedEvents = ['play', 'pause', 'progress', 'quarter', 'half', 'three_quarters', 'complete', 'heartbeat', 'checkout_click'];
     if (!$campaignId || !in_array($eventType, $allowedEvents, true)) {
         http_response_code(400);
         header('Content-Type: application/json');
@@ -133,11 +133,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = (int) ($_POST['id'] ?? 0);
+    $checkoutUrl = trim((string) ($_POST['checkout_url'] ?? ''));
+    $scheme = strtolower((string) parse_url($checkoutUrl, PHP_URL_SCHEME));
+    $campaign = db()->fetch('SELECT id, slug FROM campaigns WHERE id = :id', ['id' => $id]);
+
+    if (!$campaign) {
+        http_response_code(404);
+        require __DIR__ . '/../templates/404.php';
+        exit;
+    }
+
+    if (!filter_var($checkoutUrl, FILTER_VALIDATE_URL) || $scheme !== 'https') {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe uma URL HTTPS válida do checkout Cakto.'];
+        header('Location: /campaign/' . rawurlencode($campaign['slug']));
+        exit;
+    }
+
+    db()->execute(
+        'UPDATE campaigns SET checkout_url = :checkout_url WHERE id = :id',
+        ['checkout_url' => $checkoutUrl, 'id' => $id]
+    );
+    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Link do checkout salvo.'];
+    header('Location: /campaign/' . rawurlencode($campaign['slug']));
+    exit;
+}
+
 if ($path === '/campaigns/create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string) ($_POST['name'] ?? ''));
+    $checkoutUrl = trim((string) ($_POST['checkout_url'] ?? ''));
+    $scheme = strtolower((string) parse_url($checkoutUrl, PHP_URL_SCHEME));
 
-    if ($name === '') {
-        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe o nome da campanha.'];
+    if ($name === '' || !filter_var($checkoutUrl, FILTER_VALIDATE_URL) || $scheme !== 'https') {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe o nome da campanha e uma URL HTTPS válida do checkout Cakto.'];
         header('Location: /');
         exit;
     }
@@ -187,12 +216,13 @@ if ($path === '/campaigns/create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     db()->execute(
-        'INSERT INTO campaigns (name, slug, video_url, status)
-         VALUES (:name, :slug, :video_url, :status)',
+        'INSERT INTO campaigns (name, slug, video_url, checkout_url, status)
+         VALUES (:name, :slug, :video_url, :checkout_url, :status)',
         [
             'name' => $name,
             'slug' => $slug,
             'video_url' => '/uploads/' . $filename,
+            'checkout_url' => $checkoutUrl,
             'status' => 'active',
         ]
     );
@@ -231,9 +261,9 @@ if ($path === '/campaign/delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $campaigns = db()->fetchAll(
     'SELECT c.*,
-        (SELECT COUNT(*) FROM events e WHERE e.campaign_id = c.id) AS event_count,
         (SELECT COUNT(DISTINCT e.session_id) FROM events e WHERE e.campaign_id = c.id) AS visitor_count,
         (SELECT COUNT(*) FROM events e WHERE e.campaign_id = c.id AND e.event_type = "play") AS play_count,
+        (SELECT COUNT(*) FROM events e WHERE e.campaign_id = c.id AND e.event_type = "checkout_click") AS checkout_click_count,
         (SELECT COUNT(*) FROM events e WHERE e.campaign_id = c.id AND e.event_type = "complete") AS completion_count
      FROM campaigns c
      ORDER BY c.created_at DESC'

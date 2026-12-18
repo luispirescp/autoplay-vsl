@@ -14,6 +14,7 @@ $visitors = db()->fetchAll(
 );
 $visitorCount = (int) ($visitors[0]['total'] ?? 0);
 $playCount = (int) ($eventCounts['play'] ?? 0);
+$checkoutClickCount = (int) ($eventCounts['checkout_click'] ?? 0);
 $completionCount = (int) ($eventCounts['complete'] ?? 0);
 $quartileCounts = [
     'quarter' => (int) ($eventCounts['quarter'] ?? 0),
@@ -50,6 +51,7 @@ $quartileCounts = [
     <section class="kpi-grid">
       <article><span>Visitantes únicos</span><strong><?= format_number($visitorCount) ?></strong></article>
       <article><span>Reproduções</span><strong><?= format_number($playCount) ?></strong></article>
+      <article><span>Cliques no checkout</span><strong><?= format_number($checkoutClickCount) ?></strong></article>
       <article><span>Conclusões</span><strong><?= format_number($completionCount) ?></strong></article>
       <article><span>Taxa de conclusão</span><strong><?= $playCount ? round(($completionCount / $playCount) * 100) : 0 ?>%</strong></article>
     </section>
@@ -81,10 +83,19 @@ $quartileCounts = [
         <div class="panel-heading"><div><p class="eyebrow">PLAYER</p><h2>Informações</h2></div></div>
         <dl class="info-list">
           <div><dt>Status</dt><dd><span class="status"><i></i> Ativa</span></dd></div>
-          <div><dt>Player</dt><dd><code><?= safe_html(base_url() . '/p/' . $campaign['slug']) ?></code></dd></div>
-          <div><dt>Vídeo para Cakto</dt><dd><code><?= safe_html(base_url() . $campaign['video_url']) ?></code></dd></div>
+          <div><dt>Player rastreado</dt><dd><code><?= safe_html(base_url() . '/p/' . $campaign['slug']) ?></code></dd></div>
+          <div><dt>Arquivo MP4</dt><dd><code><?= safe_html(base_url() . $campaign['video_url']) ?></code></dd></div>
           <div><dt>Último evento</dt><dd><?= $events ? safe_html((string) $events[0]['created_at']) : 'Nenhum evento' ?></dd></div>
         </dl>
+        <form class="checkout-form" method="post" action="/campaign/checkout">
+          <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
+          <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
+          <label>
+            Checkout Cakto do botão da VSL
+            <input name="checkout_url" type="url" value="<?= safe_html($campaign['checkout_url']) ?>" placeholder="https://pay.cakto.com.br/..." required>
+          </label>
+          <button class="button primary" type="submit">Salvar checkout</button>
+        </form>
       </article>
     </section>
 
