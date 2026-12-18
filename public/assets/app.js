@@ -35,7 +35,9 @@
     const shadowInput = document.getElementById('player-shadow');
     const bigPlayInput = document.getElementById('player-big-play');
     const headlineInput = document.getElementById('player-headline');
+    const widthInput = document.getElementById('player-width');
     const previewHeadline = document.querySelector('[data-player-preview-headline]');
+    const previewContent = preview.parentElement;
     const previewVideo = preview.querySelector('[data-player-preview-video]');
     const previewPlayButton = preview.querySelector('[data-player-preview-play]');
 
@@ -43,6 +45,7 @@
       preview.style.setProperty('--player-accent', colorInput.value);
       preview.classList.toggle('rounded', roundedInput.checked);
       preview.classList.toggle('shadow', shadowInput.checked);
+      previewContent.style.setProperty('--player-width', widthInput.value + '%');
       previewPlayButton.hidden = !bigPlayInput.checked || !previewVideo.paused;
       previewHeadline.textContent = headlineInput.value.trim();
       previewHeadline.hidden = headlineInput.value.trim() === '';
@@ -53,6 +56,7 @@
     shadowInput.addEventListener('change', updatePreview);
     bigPlayInput.addEventListener('change', updatePreview);
     headlineInput.addEventListener('input', updatePreview);
+    widthInput.addEventListener('change', updatePreview);
     previewPlayButton.addEventListener('click', function () {
       previewVideo.play().catch(function (error) {
         console.error('Unable to play the preview video.', error);

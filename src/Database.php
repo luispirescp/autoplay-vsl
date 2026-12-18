@@ -142,6 +142,10 @@ function initialize_database(): void
             'mysql' => 'TINYINT(1) NOT NULL DEFAULT 1',
             'sqlite' => 'INTEGER NOT NULL DEFAULT 1',
         ],
+        'player_width' => [
+            'mysql' => 'TINYINT UNSIGNED NOT NULL DEFAULT 100',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 100',
+        ],
     ];
 
     foreach ($columnDefinitions as $column => $definitions) {

@@ -184,13 +184,21 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
         exit;
     }
 
+    $playerWidth = (int) ($_POST['player_width'] ?? 0);
+    if (!in_array($playerWidth, [70, 85, 100], true)) {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Escolha um tamanho válido para o player.'];
+        header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
+        exit;
+    }
+
     db()->execute(
         'UPDATE campaigns
          SET player_color = :player_color,
              player_headline = :player_headline,
              player_rounded = :player_rounded,
              player_shadow = :player_shadow,
-             player_big_play = :player_big_play
+             player_big_play = :player_big_play,
+             player_width = :player_width
          WHERE id = :id',
         [
             'player_color' => strtolower($playerColor),
@@ -198,6 +206,7 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
             'player_rounded' => isset($_POST['player_rounded']) ? 1 : 0,
             'player_shadow' => isset($_POST['player_shadow']) ? 1 : 0,
             'player_big_play' => isset($_POST['player_big_play']) ? 1 : 0,
+            'player_width' => $playerWidth,
             'id' => $id,
         ]
     );

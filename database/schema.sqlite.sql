@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     player_rounded INTEGER NOT NULL DEFAULT 1,
     player_shadow INTEGER NOT NULL DEFAULT 1,
     player_big_play INTEGER NOT NULL DEFAULT 1,
+    player_width INTEGER NOT NULL DEFAULT 100,
     status TEXT NOT NULL DEFAULT 'active',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

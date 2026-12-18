@@ -55,6 +55,15 @@
             <input id="player-headline" name="player_headline" type="text" maxlength="180" value="<?= safe_html($campaign['player_headline']) ?>" placeholder="Uma frase para apresentar seu vídeo">
             <small>Será exibida acima do vídeo.</small>
           </label>
+          <label class="appearance-select">
+            <span>Largura do player</span>
+            <select id="player-width" name="player_width">
+              <option value="70" <?= (int) $campaign['player_width'] === 70 ? 'selected' : '' ?>>Compacto (70%)</option>
+              <option value="85" <?= (int) $campaign['player_width'] === 85 ? 'selected' : '' ?>>Médio (85%)</option>
+              <option value="100" <?= (int) $campaign['player_width'] === 100 ? 'selected' : '' ?>>Amplo (100%)</option>
+            </select>
+            <small>A largura se adapta à tela do visitante.</small>
+          </label>
           <label class="appearance-color">
             <span>Cor de destaque</span>
             <input id="player-color" name="player_color" type="color" value="<?= safe_html($campaign['player_color']) ?>">
@@ -79,7 +88,7 @@
           <div><p class="eyebrow">PRÉVIA</p><h2>Veja como ficará</h2></div>
         </div>
         <div class="player-preview-stage">
-          <div class="player-preview-content">
+          <div class="player-preview-content" style="--player-width: <?= (int) $campaign['player_width'] ?>%;">
             <h3 class="player-preview-headline" data-player-preview-headline <?= $campaign['player_headline'] === '' ? 'hidden' : '' ?>><?= safe_html($campaign['player_headline']) ?></h3>
             <div
               class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"

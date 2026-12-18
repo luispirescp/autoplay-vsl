@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     player_rounded TINYINT(1) NOT NULL DEFAULT 1,
     player_shadow TINYINT(1) NOT NULL DEFAULT 1,
     player_big_play TINYINT(1) NOT NULL DEFAULT 1,
+    player_width TINYINT UNSIGNED NOT NULL DEFAULT 100,
     status VARCHAR(20) NOT NULL DEFAULT 'active',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

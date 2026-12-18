@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body class="player-page">
-  <main class="player-shell" style="--player-accent: <?= safe_html($campaign['player_color']) ?>;">
+  <main class="player-shell" style="--player-accent: <?= safe_html($campaign['player_color']) ?>; --player-width: <?= (int) $campaign['player_width'] ?>%;">
     <?php if ($campaign['player_headline'] !== ''): ?>
       <h1 class="player-headline"><?= safe_html($campaign['player_headline']) ?></h1>
     <?php endif; ?>

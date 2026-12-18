@@ -30,4 +30,4 @@ Sem `DB_DSN`, o projeto usa SQLite local e a senha inicial é `admin`.
 
 O vídeo é exibido na página pública do AutoPlayer para que os eventos de reprodução sejam registrados. O botão da página leva ao checkout Cakto configurado na campanha. Não use a URL HTML do player no campo de vídeo nativo do checkout; esse campo recebe uma URL de mídia. Não inclua credenciais do banco no repositório.
 
-Na aba **Configurações do vídeo** de cada campanha, ajuste o checkout e personalize a headline, a cor de destaque, as bordas, a sombra e o botão central de play. A prévia acompanha as alterações antes de salvar.
+Na aba **Configurações do vídeo** de cada campanha, ajuste o checkout e personalize a headline, largura, cor de destaque, bordas, sombra e botão central de play. A prévia acompanha as alterações antes de salvar. A resolução depende de versões adicionais do arquivo e ainda não é selecionável.
