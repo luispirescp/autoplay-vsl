@@ -45,6 +45,27 @@
     }).catch(function () {});
   }
 
+  const unmuteOverlay = document.getElementById('unmute-overlay');
+  const unmuteTitle = unmuteOverlay ? unmuteOverlay.querySelector('[data-unmute-title]') : null;
+  if (unmuteOverlay) {
+    unmuteOverlay.addEventListener('click', function () {
+      video.muted = false;
+      send('unmute_click', video.currentTime, video.duration);
+
+      if (video.paused) {
+        video.play().then(function () {
+          unmuteOverlay.hidden = true;
+        }).catch(function (error) {
+          video.muted = true;
+          if (unmuteTitle) unmuteTitle.textContent = 'Clique para começar';
+          console.error('Unable to start the VSL with sound.', error);
+        });
+      } else {
+        unmuteOverlay.hidden = true;
+      }
+    });
+  }
+
   const checkoutCta = document.getElementById('checkout-cta');
   if (checkoutCta && window.AUTOPLAYER.checkoutUrl) {
     checkoutCta.addEventListener('click', function () {
@@ -63,6 +84,7 @@
   }
 
   video.addEventListener('play', function () {
+    if (unmuteTitle) unmuteTitle.textContent = 'Seu vídeo já começou';
     if (!sent.has('play')) {
       send('play', video.currentTime, video.duration);
       sent.add('play');
@@ -103,4 +125,12 @@
       }
     }
   }, 5000);
+
+  if (window.AUTOPLAYER.autoplayMuted) {
+    video.muted = true;
+    video.play().catch(function (error) {
+      if (unmuteTitle) unmuteTitle.textContent = 'Clique para começar';
+      console.warn('Muted autoplay was blocked; waiting for the visitor to click the sound prompt.', error);
+    });
+  }
 })();

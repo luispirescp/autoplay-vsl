@@ -10,6 +10,9 @@ CREATE TABLE IF NOT EXISTS campaigns (
     player_shadow INTEGER NOT NULL DEFAULT 1,
     player_big_play INTEGER NOT NULL DEFAULT 1,
     player_width INTEGER NOT NULL DEFAULT 100,
+    player_autoplay_muted INTEGER NOT NULL DEFAULT 0,
+    player_overlay_image TEXT NOT NULL DEFAULT '',
+    player_unmute_text TEXT NOT NULL DEFAULT 'Clique para ouvir',
     status TEXT NOT NULL DEFAULT 'active',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

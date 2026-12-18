@@ -36,19 +36,60 @@
     const bigPlayInput = document.getElementById('player-big-play');
     const headlineInput = document.getElementById('player-headline');
     const widthInput = document.getElementById('player-width');
+    const autoplayMutedInput = document.getElementById('player-autoplay-muted');
+    const unmuteTextInput = document.getElementById('player-unmute-text');
+    const overlayImageInput = document.getElementById('player-overlay-image');
+    const removeOverlayImageInput = document.getElementById('remove-overlay-image');
     const previewHeadline = document.querySelector('[data-player-preview-headline]');
     const previewContent = preview.parentElement;
     const previewVideo = preview.querySelector('[data-player-preview-video]');
     const previewPlayButton = preview.querySelector('[data-player-preview-play]');
+    const previewUnmuteOverlay = preview.querySelector('[data-preview-unmute]');
+    const previewUnmuteCard = preview.querySelector('[data-preview-unmute-card]');
+    const previewUnmuteImage = preview.querySelector('[data-preview-unmute-image]');
+    const previewUnmuteIcon = preview.querySelector('[data-preview-unmute-icon]');
+    const previewUnmuteText = preview.querySelector('[data-preview-unmute-text]');
+    const previewUnmuteTitle = preview.querySelector('[data-preview-unmute-title]');
+    const savedOverlayImage = previewUnmuteImage.getAttribute('src') || '';
+    let overlayImagePreviewUrl = '';
 
     function updatePreview() {
       preview.style.setProperty('--player-accent', colorInput.value);
       preview.classList.toggle('rounded', roundedInput.checked);
       preview.classList.toggle('shadow', shadowInput.checked);
       previewContent.style.setProperty('--player-width', widthInput.value + '%');
-      previewPlayButton.hidden = !bigPlayInput.checked || !previewVideo.paused;
       previewHeadline.textContent = headlineInput.value.trim();
       previewHeadline.hidden = headlineInput.value.trim() === '';
+      previewUnmuteTitle.textContent = previewVideo.paused ? 'Clique para começar' : 'Seu vídeo já começou';
+      previewUnmuteText.textContent = unmuteTextInput.value.trim() || 'Clique para ouvir';
+      previewUnmuteOverlay.hidden = !autoplayMutedInput.checked || !previewVideo.muted;
+      previewPlayButton.hidden = !bigPlayInput.checked || !previewVideo.paused || !previewUnmuteOverlay.hidden;
+    }
+
+    function updateOverlayImage() {
+      const selectedFile = overlayImageInput.files && overlayImageInput.files[0];
+      if (overlayImagePreviewUrl) {
+        URL.revokeObjectURL(overlayImagePreviewUrl);
+        overlayImagePreviewUrl = '';
+      }
+
+      if (selectedFile) {
+        overlayImagePreviewUrl = URL.createObjectURL(selectedFile);
+        previewUnmuteImage.src = overlayImagePreviewUrl;
+        previewUnmuteImage.hidden = false;
+        if (removeOverlayImageInput) removeOverlayImageInput.checked = false;
+      } else {
+        if (savedOverlayImage) {
+          previewUnmuteImage.src = savedOverlayImage;
+        } else {
+          previewUnmuteImage.removeAttribute('src');
+        }
+        previewUnmuteImage.hidden = !savedOverlayImage || Boolean(removeOverlayImageInput && removeOverlayImageInput.checked);
+      }
+
+      previewUnmuteCard.classList.toggle('has-image', !previewUnmuteImage.hidden);
+      if (previewUnmuteIcon) previewUnmuteIcon.hidden = !previewUnmuteImage.hidden;
+      updatePreview();
     }
 
     colorInput.addEventListener('input', updatePreview);
@@ -56,15 +97,53 @@
     shadowInput.addEventListener('change', updatePreview);
     bigPlayInput.addEventListener('change', updatePreview);
     headlineInput.addEventListener('input', updatePreview);
+    unmuteTextInput.addEventListener('input', updatePreview);
     widthInput.addEventListener('change', updatePreview);
+    overlayImageInput.addEventListener('change', updateOverlayImage);
+    if (removeOverlayImageInput) {
+      removeOverlayImageInput.addEventListener('change', updateOverlayImage);
+    }
     previewPlayButton.addEventListener('click', function () {
       previewVideo.play().catch(function (error) {
         console.error('Unable to play the preview video.', error);
       });
     });
+    previewUnmuteOverlay.addEventListener('click', function () {
+      previewVideo.muted = false;
+      if (previewVideo.paused) {
+        previewVideo.play().then(updatePreview).catch(function (error) {
+          previewVideo.muted = true;
+          updatePreview();
+          console.warn('Preview playback with sound was blocked.', error);
+        });
+      } else {
+        updatePreview();
+      }
+    });
+    autoplayMutedInput.addEventListener('change', function () {
+      if (autoplayMutedInput.checked) {
+        previewVideo.muted = true;
+        previewVideo.play().catch(function (error) {
+          console.warn('Muted autoplay in the preview was blocked.', error);
+        });
+      } else {
+        previewVideo.pause();
+        previewVideo.muted = false;
+      }
+      updatePreview();
+    });
     previewVideo.addEventListener('play', updatePreview);
     previewVideo.addEventListener('pause', updatePreview);
     previewVideo.addEventListener('ended', updatePreview);
+    previewVideo.addEventListener('volumechange', updatePreview);
+
+    if (autoplayMutedInput.checked) {
+      previewVideo.muted = true;
+      previewVideo.play().catch(function (error) {
+        console.warn('Muted autoplay in the preview was blocked.', error);
+      });
+    }
+    updateOverlayImage();
     updatePreview();
   }
 })();

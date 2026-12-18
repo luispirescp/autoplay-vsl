@@ -47,7 +47,7 @@
         <div class="panel-heading">
           <div><p class="eyebrow">PERSONALIZAÇÃO</p><h2>Aparência do player</h2></div>
         </div>
-        <form class="appearance-form" method="post" action="/campaign/player-settings">
+        <form class="appearance-form" method="post" action="/campaign/player-settings" enctype="multipart/form-data">
           <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
           <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
           <label class="appearance-headline">
@@ -55,6 +55,26 @@
             <input id="player-headline" name="player_headline" type="text" maxlength="180" value="<?= safe_html($campaign['player_headline']) ?>" placeholder="Uma frase para apresentar seu vídeo">
             <small>Será exibida acima do vídeo.</small>
           </label>
+          <label class="appearance-toggle">
+            <span><strong>Iniciar vídeo sem som</strong><small>Começa sem áudio; o aviso permite ativar o som. O evento play é registrado no início.</small></span>
+            <input id="player-autoplay-muted" name="player_autoplay_muted" type="checkbox" value="1" <?= (int) $campaign['player_autoplay_muted'] ? 'checked' : '' ?>>
+          </label>
+          <label class="appearance-headline">
+            <span>Texto do aviso</span>
+            <input id="player-unmute-text" name="player_unmute_text" type="text" maxlength="100" value="<?= safe_html($campaign['player_unmute_text']) ?>" placeholder="Clique para ouvir" required>
+            <small>A mensagem aparece sobre o vídeo até a pessoa ativar o som.</small>
+          </label>
+          <label class="appearance-headline">
+            <span>Imagem do aviso (opcional)</span>
+            <input id="player-overlay-image" name="player_overlay_image" type="file" accept="image/png,image/jpeg,image/webp">
+            <small>JPG, PNG ou WebP, até 5 MB. Recomendamos imagem horizontal; o texto é sobreposto separadamente.</small>
+          </label>
+          <?php if ($campaign['player_overlay_image'] !== ''): ?>
+            <label class="appearance-toggle">
+              <span><strong>Remover imagem atual</strong><small>Volta para o cartão padrão.</small></span>
+              <input id="remove-overlay-image" name="remove_overlay_image" type="checkbox" value="1">
+            </label>
+          <?php endif; ?>
           <label class="appearance-select">
             <span>Largura do player</span>
             <select id="player-width" name="player_width">
@@ -95,7 +115,7 @@
               style="--player-accent: <?= safe_html($campaign['player_color']) ?>;"
               data-player-preview
             >
-              <video data-player-preview-video controls playsinline preload="metadata">
+              <video data-player-preview-video controls playsinline preload="metadata" <?= (int) $campaign['player_autoplay_muted'] ? 'muted' : '' ?>>
                 <source src="<?= safe_html($campaign['video_url']) ?>">
                 Seu navegador não suporta vídeo HTML5.
               </video>
@@ -106,6 +126,27 @@
                 data-player-preview-play
                 <?= (int) $campaign['player_big_play'] ? '' : 'hidden' ?>
               >▶</button>
+              <button
+                class="unmute-overlay"
+                type="button"
+                aria-label="<?= safe_html($campaign['player_unmute_text']) ?>"
+                data-preview-unmute
+                <?= (int) $campaign['player_autoplay_muted'] ? '' : 'hidden' ?>
+              >
+                <span class="unmute-card<?= $campaign['player_overlay_image'] !== '' ? ' has-image' : '' ?>" data-preview-unmute-card>
+                  <img
+                    <?php if ($campaign['player_overlay_image'] !== ''): ?>src="<?= safe_html($campaign['player_overlay_image']) ?>"<?php endif; ?>
+                    alt=""
+                    data-preview-unmute-image
+                    <?= $campaign['player_overlay_image'] === '' ? 'hidden' : '' ?>
+                  >
+                  <span class="unmute-icon" aria-hidden="true" data-preview-unmute-icon <?= $campaign['player_overlay_image'] !== '' ? 'hidden' : '' ?>>🔇</span>
+                  <span class="unmute-message">
+                    <span data-preview-unmute-title>Seu vídeo já começou</span>
+                    <strong data-preview-unmute-text><?= safe_html($campaign['player_unmute_text']) ?></strong>
+                  </span>
+                </span>
+              </button>
             </div>
           </div>
         </div>

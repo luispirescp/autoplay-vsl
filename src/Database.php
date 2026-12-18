@@ -146,6 +146,18 @@ function initialize_database(): void
             'mysql' => 'TINYINT UNSIGNED NOT NULL DEFAULT 100',
             'sqlite' => 'INTEGER NOT NULL DEFAULT 100',
         ],
+        'player_autoplay_muted' => [
+            'mysql' => 'TINYINT(1) NOT NULL DEFAULT 0',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 0',
+        ],
+        'player_overlay_image' => [
+            'mysql' => "VARCHAR(500) NOT NULL DEFAULT ''",
+            'sqlite' => "TEXT NOT NULL DEFAULT ''",
+        ],
+        'player_unmute_text' => [
+            'mysql' => "VARCHAR(100) NOT NULL DEFAULT 'Clique para ouvir'",
+            'sqlite' => "TEXT NOT NULL DEFAULT 'Clique para ouvir'",
+        ],
     ];
 
     foreach ($columnDefinitions as $column => $definitions) {

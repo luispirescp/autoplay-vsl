@@ -46,6 +46,7 @@ $eventLabels = [
     'complete' => 'Conclusão (98%)',
     'heartbeat' => 'Reprodução em andamento',
     'checkout_click' => 'Clicou no checkout',
+    'unmute_click' => 'Clicou para ouvir',
 ];
 $visitors = db()->fetchAll(
     'SELECT COUNT(DISTINCT session_id) AS total FROM events WHERE campaign_id = :id',
