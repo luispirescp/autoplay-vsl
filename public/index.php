@@ -27,7 +27,7 @@ if (!isset($_SESSION['csrf']) || !is_string($_SESSION['csrf'])) {
 }
 
 $appPassword = getenv('APP_PASSWORD') ?: 'admin';
-if (str_starts_with((string) getenv('DB_DSN'), 'mysql') && (!getenv('APP_PASSWORD') || !getenv('APP_KEY'))) {
+if (is_mysql_database() && (!getenv('APP_PASSWORD') || !getenv('APP_KEY'))) {
     throw new RuntimeException('Configure APP_PASSWORD e APP_KEY no ambiente da hospedagem antes de usar MySQL.');
 }
 

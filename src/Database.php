@@ -40,6 +40,33 @@ final class Database
 
 $databaseInstance = null;
 
+function database_dsn(): ?string
+{
+    $host = getenv('DB_HOST');
+    $name = getenv('DB_NAME');
+    if (($host !== false && $host !== '') || ($name !== false && $name !== '')) {
+        if (!$host || !$name) {
+            throw new RuntimeException('Configure DB_HOST e DB_NAME para conectar ao MySQL.');
+        }
+
+        $port = getenv('DB_PORT') ?: '3306';
+        return sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name);
+    }
+
+    $dsn = getenv('DB_DSN');
+    return $dsn !== false && $dsn !== '' ? $dsn : null;
+}
+
+function database_username(): ?string
+{
+    return getenv('DB_USERNAME') ?: getenv('DB_USER') ?: null;
+}
+
+function is_mysql_database(): bool
+{
+    return str_starts_with(database_dsn() ?? '', 'mysql:');
+}
+
 function db(): Database
 {
     global $databaseInstance;
@@ -47,7 +74,7 @@ function db(): Database
         return $databaseInstance;
     }
 
-    $dsn = getenv('DB_DSN');
+    $dsn = database_dsn();
     if (!$dsn) {
         $sqlitePath = dirname(__DIR__) . '/data/app.sqlite';
         if (!is_dir(dirname($sqlitePath))) {
@@ -58,7 +85,7 @@ function db(): Database
 
     $pdo = new PDO(
         $dsn,
-        getenv('DB_USER') ?: null,
+        database_username(),
         getenv('DB_PASSWORD') ?: null,
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -71,7 +98,7 @@ function db(): Database
 
 function initialize_database(): void
 {
-    $engine = str_starts_with((string) getenv('DB_DSN'), 'mysql') ? 'mysql' : 'sqlite';
+    $engine = is_mysql_database() ? 'mysql' : 'sqlite';
     $root = dirname(__DIR__);
     $schema = $root . ($engine === 'mysql'
         ? '/database/schema.mysql.sql'
