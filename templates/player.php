@@ -7,12 +7,17 @@
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body class="player-page">
-  <main class="player-shell">
-    <div class="video-frame">
+  <main class="player-shell" style="--player-accent: <?= safe_html($campaign['player_color']) ?>;">
+    <div
+      class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"
+    >
       <video id="vsl" controls playsinline preload="metadata" poster="">
         <source src="<?= safe_html($campaign['video_url']) ?>">
         Seu navegador não suporta vídeo HTML5.
       </video>
+      <?php if ((int) $campaign['player_big_play']): ?>
+        <button id="big-play-button" class="big-play-button" type="button" aria-label="Reproduzir vídeo">▶</button>
+      <?php endif; ?>
     </div>
     <?php if (!empty($campaign['checkout_url'])): ?>
       <a id="checkout-cta" class="player-cta" href="<?= safe_html($campaign['checkout_url']) ?>" rel="noopener">

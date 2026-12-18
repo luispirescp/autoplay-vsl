@@ -27,4 +27,35 @@
       }
     });
   }
+
+  const preview = document.querySelector('[data-player-preview]');
+  if (preview) {
+    const colorInput = document.getElementById('player-color');
+    const roundedInput = document.getElementById('player-rounded');
+    const shadowInput = document.getElementById('player-shadow');
+    const bigPlayInput = document.getElementById('player-big-play');
+    const previewVideo = preview.querySelector('[data-player-preview-video]');
+    const previewPlayButton = preview.querySelector('[data-player-preview-play]');
+
+    function updatePreview() {
+      preview.style.setProperty('--player-accent', colorInput.value);
+      preview.classList.toggle('rounded', roundedInput.checked);
+      preview.classList.toggle('shadow', shadowInput.checked);
+      previewPlayButton.hidden = !bigPlayInput.checked || !previewVideo.paused;
+    }
+
+    colorInput.addEventListener('input', updatePreview);
+    roundedInput.addEventListener('change', updatePreview);
+    shadowInput.addEventListener('change', updatePreview);
+    bigPlayInput.addEventListener('change', updatePreview);
+    previewPlayButton.addEventListener('click', function () {
+      previewVideo.play().catch(function (error) {
+        console.error('Unable to play the preview video.', error);
+      });
+    });
+    previewVideo.addEventListener('play', updatePreview);
+    previewVideo.addEventListener('pause', updatePreview);
+    previewVideo.addEventListener('ended', updatePreview);
+    updatePreview();
+  }
 })();

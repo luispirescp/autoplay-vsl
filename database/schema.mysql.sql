@@ -4,6 +4,10 @@ CREATE TABLE IF NOT EXISTS campaigns (
     slug VARCHAR(180) NOT NULL UNIQUE,
     video_url VARCHAR(500) NOT NULL,
     checkout_url VARCHAR(1000) NOT NULL DEFAULT '',
+    player_color VARCHAR(7) NOT NULL DEFAULT '#7ce8ad',
+    player_rounded TINYINT(1) NOT NULL DEFAULT 1,
+    player_shadow TINYINT(1) NOT NULL DEFAULT 1,
+    player_big_play TINYINT(1) NOT NULL DEFAULT 1,
     status VARCHAR(20) NOT NULL DEFAULT 'active',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

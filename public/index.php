@@ -160,6 +160,43 @@ if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = (int) ($_POST['id'] ?? 0);
+    $campaign = db()->fetch('SELECT id, slug FROM campaigns WHERE id = :id', ['id' => $id]);
+
+    if (!$campaign) {
+        http_response_code(404);
+        require __DIR__ . '/../templates/404.php';
+        exit;
+    }
+
+    $playerColor = trim((string) ($_POST['player_color'] ?? ''));
+    if (!preg_match('/^#[0-9a-fA-F]{6}$/', $playerColor)) {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Escolha uma cor válida para o player.'];
+        header('Location: /campaign/' . rawurlencode($campaign['slug']));
+        exit;
+    }
+
+    db()->execute(
+        'UPDATE campaigns
+         SET player_color = :player_color,
+             player_rounded = :player_rounded,
+             player_shadow = :player_shadow,
+             player_big_play = :player_big_play
+         WHERE id = :id',
+        [
+            'player_color' => strtolower($playerColor),
+            'player_rounded' => isset($_POST['player_rounded']) ? 1 : 0,
+            'player_shadow' => isset($_POST['player_shadow']) ? 1 : 0,
+            'player_big_play' => isset($_POST['player_big_play']) ? 1 : 0,
+            'id' => $id,
+        ]
+    );
+    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Aparência do player salva.'];
+    header('Location: /campaign/' . rawurlencode($campaign['slug']));
+    exit;
+}
+
 if ($path === '/campaigns/create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string) ($_POST['name'] ?? ''));
     $checkoutUrl = trim((string) ($_POST['checkout_url'] ?? ''));

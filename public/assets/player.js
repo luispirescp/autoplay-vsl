@@ -4,6 +4,23 @@
   const video = document.getElementById('vsl');
   if (!video) return;
 
+  const bigPlayButton = document.getElementById('big-play-button');
+  if (bigPlayButton) {
+    function updateBigPlayButton() {
+      bigPlayButton.hidden = !video.paused;
+    }
+
+    bigPlayButton.addEventListener('click', function () {
+      video.play().catch(function (error) {
+        console.error('Unable to play the VSL.', error);
+      });
+    });
+    video.addEventListener('play', updateBigPlayButton);
+    video.addEventListener('pause', updateBigPlayButton);
+    video.addEventListener('ended', updateBigPlayButton);
+    updateBigPlayButton();
+  }
+
   let sessionId = localStorage.getItem('ap_session_id');
   if (!sessionId) {
     sessionId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));

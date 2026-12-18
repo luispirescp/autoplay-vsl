@@ -114,13 +114,36 @@ function initialize_database(): void
         }
     }
 
-    $hasCheckoutUrl = $engine === 'mysql'
-        ? db()->fetch("SHOW COLUMNS FROM campaigns LIKE 'checkout_url'") !== false
-        : in_array('checkout_url', array_column(db()->fetchAll('PRAGMA table_info(campaigns)'), 'name'), true);
+    $campaignColumns = $engine === 'mysql'
+        ? array_column(db()->fetchAll('SHOW COLUMNS FROM campaigns'), 'Field')
+        : array_column(db()->fetchAll('PRAGMA table_info(campaigns)'), 'name');
+    $columnDefinitions = [
+        'checkout_url' => [
+            'mysql' => "VARCHAR(1000) NOT NULL DEFAULT ''",
+            'sqlite' => "TEXT NOT NULL DEFAULT ''",
+        ],
+        'player_color' => [
+            'mysql' => "VARCHAR(7) NOT NULL DEFAULT '#7ce8ad'",
+            'sqlite' => "TEXT NOT NULL DEFAULT '#7ce8ad'",
+        ],
+        'player_rounded' => [
+            'mysql' => 'TINYINT(1) NOT NULL DEFAULT 1',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 1',
+        ],
+        'player_shadow' => [
+            'mysql' => 'TINYINT(1) NOT NULL DEFAULT 1',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 1',
+        ],
+        'player_big_play' => [
+            'mysql' => 'TINYINT(1) NOT NULL DEFAULT 1',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 1',
+        ],
+    ];
 
-    if (!$hasCheckoutUrl) {
-        db()->query($engine === 'mysql'
-            ? "ALTER TABLE campaigns ADD checkout_url VARCHAR(1000) NOT NULL DEFAULT ''"
-            : "ALTER TABLE campaigns ADD COLUMN checkout_url TEXT NOT NULL DEFAULT ''");
+    foreach ($columnDefinitions as $column => $definitions) {
+        if (!in_array($column, $campaignColumns, true)) {
+            $addColumn = $engine === 'mysql' ? 'ADD' : 'ADD COLUMN';
+            db()->query("ALTER TABLE campaigns {$addColumn} {$column} {$definitions[$engine]}");
+        }
     }
 }

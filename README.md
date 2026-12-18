@@ -29,3 +29,5 @@ Sem `DB_DSN`, o projeto usa SQLite local e a senha inicial é `admin`.
 6. Acesse o domínio/subdomínio e entre com a senha definida em `APP_PASSWORD`. As tabelas são criadas automaticamente no primeiro acesso.
 
 O vídeo é exibido na página pública do AutoPlayer para que os eventos de reprodução sejam registrados. O botão da página leva ao checkout Cakto configurado na campanha. Não use a URL HTML do player no campo de vídeo nativo do checkout; esse campo recebe uma URL de mídia. Não inclua credenciais do banco no repositório.
+
+Na página de analytics de cada campanha, personalize a cor de destaque, as bordas, a sombra e o botão central de play. A prévia acompanha as alterações antes de salvar.
