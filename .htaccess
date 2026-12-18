@@ -1,0 +1,13 @@
+RewriteEngine On
+
+RewriteRule ^(assets|media|uploads|favicon\.svg)(/.*)?$ public/$1$2 [L]
+RewriteRule ^public/ - [L]
+
+RewriteRule ^(src|database|templates|data|\.env.*)(/|$) - [F,L]
+
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [L]

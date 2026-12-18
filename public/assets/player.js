@@ -1,0 +1,72 @@
+(function () {
+  if (!window.AUTOPLAYER) return;
+
+  const video = document.getElementById('vsl');
+  if (!video) return;
+
+  let sessionId = localStorage.getItem('ap_session_id');
+  if (!sessionId) {
+    sessionId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+    localStorage.setItem('ap_session_id', sessionId);
+  }
+
+  const sent = new Set();
+  let lastHeartbeat = 0;
+
+  function send(eventType, position, duration) {
+    fetch('/api/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        campaign_id: window.AUTOPLAYER.campaignId,
+        session_id: sessionId,
+        event_type: eventType,
+        position_seconds: Math.round(position || 0),
+        duration_seconds: Math.round(duration || 0)
+      }),
+      keepalive: true
+    }).catch(function () {});
+  }
+
+  video.addEventListener('play', function () {
+    if (!sent.has('play')) {
+      send('play', video.currentTime, video.duration);
+      sent.add('play');
+    }
+  });
+
+  video.addEventListener('pause', function () {
+    if (!video.ended) send('pause', video.currentTime, video.duration);
+  });
+
+  video.addEventListener('timeupdate', function () {
+    const duration = video.duration || 0;
+    const progress = duration ? video.currentTime / duration : 0;
+    const stages = [
+      ['quarter', 0.25],
+      ['half', 0.50],
+      ['three_quarters', 0.75]
+    ];
+    stages.forEach(function (stage) {
+      if (progress >= stage[1] && !sent.has(stage[0])) {
+        send(stage[0], video.currentTime, duration);
+        sent.add(stage[0]);
+      }
+    });
+
+    if (progress > 0.98 && !sent.has('complete')) {
+      send('complete', video.currentTime, duration);
+      sent.add('complete');
+    }
+  });
+
+  setInterval(function () {
+    if (!video.paused) {
+      const now = Date.now();
+      if (now - lastHeartbeat > 30000) {
+        send('heartbeat', video.currentTime, video.duration);
+        lastHeartbeat = now;
+      }
+    }
+  }, 5000);
+})();
