@@ -1,13 +1,52 @@
 <?php
 $events = db()->fetchAll(
-    'SELECT event_type, position_seconds, duration_seconds, created_at
+    'SELECT session_id, event_type, position_seconds, duration_seconds, created_at
      FROM events WHERE campaign_id = :id ORDER BY created_at DESC',
     ['id' => $campaign['id']]
 );
 $eventCounts = [];
+$visitorActivity = [];
 foreach ($events as $event) {
     $eventCounts[$event['event_type']] = ($eventCounts[$event['event_type']] ?? 0) + 1;
+
+    $sessionId = $event['session_id'] !== '' ? $event['session_id'] : 'unknown';
+    if (!isset($visitorActivity[$sessionId])) {
+        $visitorActivity[$sessionId] = [
+            'last_activity' => $event['created_at'],
+            'max_position' => 0,
+            'duration_seconds' => 0,
+            'started' => false,
+            'completed' => false,
+            'checkout_clicked' => false,
+            'events' => [],
+        ];
+    }
+
+    $visitorActivity[$sessionId]['max_position'] = max(
+        $visitorActivity[$sessionId]['max_position'],
+        (int) $event['position_seconds']
+    );
+    $visitorActivity[$sessionId]['duration_seconds'] = max(
+        $visitorActivity[$sessionId]['duration_seconds'],
+        (int) $event['duration_seconds']
+    );
+    $visitorActivity[$sessionId]['started'] = $visitorActivity[$sessionId]['started'] || $event['event_type'] === 'play';
+    $visitorActivity[$sessionId]['completed'] = $visitorActivity[$sessionId]['completed'] || $event['event_type'] === 'complete';
+    $visitorActivity[$sessionId]['checkout_clicked'] = $visitorActivity[$sessionId]['checkout_clicked'] || $event['event_type'] === 'checkout_click';
+    $visitorActivity[$sessionId]['events'][] = $event;
 }
+$visitorActivity = array_slice(array_values($visitorActivity), 0, 20);
+$eventLabels = [
+    'play' => 'Iniciou o vídeo',
+    'pause' => 'Pausou o vídeo',
+    'progress' => 'Progresso do vídeo',
+    'quarter' => 'Assistiu 25%',
+    'half' => 'Assistiu 50%',
+    'three_quarters' => 'Assistiu 75%',
+    'complete' => 'Conclusão (98%)',
+    'heartbeat' => 'Reprodução em andamento',
+    'checkout_click' => 'Clicou no checkout',
+];
 $visitors = db()->fetchAll(
     'SELECT COUNT(DISTINCT session_id) AS total FROM events WHERE campaign_id = :id',
     ['id' => $campaign['id']]
@@ -100,20 +139,61 @@ $quartileCounts = [
     </section>
 
     <section class="panel">
-      <div class="panel-heading"><div><p class="eyebrow">ATIVIDADE</p><h2>Eventos recentes</h2></div></div>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">AUDIÊNCIA</p>
+          <h2>Atividade por visitante</h2>
+          <p class="panel-description">Um resumo por navegador. O histórico técnico fica recolhido nos detalhes.</p>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Evento</th><th>Posição</th><th>Data</th></tr></thead>
+          <thead><tr><th>Visitante</th><th>Progresso</th><th>Checkout</th><th>Última atividade</th><th>Histórico</th></tr></thead>
           <tbody>
-            <?php foreach (array_slice($events, 0, 20) as $event): ?>
+            <?php foreach ($visitorActivity as $index => $visitor): ?>
+              <?php
+                $progressPercent = $visitor['duration_seconds'] > 0
+                    ? min(100, round(($visitor['max_position'] / $visitor['duration_seconds']) * 100))
+                    : 0;
+                $visitorEvents = array_slice($visitor['events'], 0, 12);
+              ?>
               <tr>
-                <td><span class="event-tag"><?= safe_html($event['event_type']) ?></span></td>
-                <td><?= (int) $event['position_seconds'] ?>s</td>
-                <td><?= safe_html((string) $event['created_at']) ?></td>
+                <td><strong class="visitor-name">Visitante <?= format_number($index + 1) ?></strong></td>
+                <td>
+                  <div class="visitor-progress">
+                    <strong><?= $visitor['started'] ? $progressPercent . '%' : 'Não iniciou' ?></strong>
+                    <?php if ($visitor['started']): ?>
+                      <div class="progress-track"><i style="width: <?= $progressPercent ?>%"></i></div>
+                      <?php if ($visitor['completed']): ?><span class="visitor-note">Conclusão registrada</span><?php endif; ?>
+                    <?php endif; ?>
+                  </div>
+                </td>
+                <td>
+                  <span class="visitor-badge <?= $visitor['checkout_clicked'] ? 'yes' : 'no' ?>">
+                    <?= $visitor['checkout_clicked'] ? 'Clicou' : 'Não clicou' ?>
+                  </span>
+                </td>
+                <td><?= safe_html((string) $visitor['last_activity']) ?></td>
+                <td>
+                  <details class="visitor-details">
+                    <summary>Ver <?= format_number(count($visitor['events'])) ?> eventos</summary>
+                    <?php if (count($visitor['events']) > count($visitorEvents)): ?>
+                      <p class="visitor-note">Exibindo os 12 mais recentes.</p>
+                    <?php endif; ?>
+                    <ol class="visitor-event-list">
+                      <?php foreach ($visitorEvents as $visitorEvent): ?>
+                        <li>
+                          <span><?= safe_html($eventLabels[$visitorEvent['event_type']] ?? $visitorEvent['event_type']) ?></span>
+                          <span><?= (int) $visitorEvent['position_seconds'] ?>s · <?= safe_html((string) $visitorEvent['created_at']) ?></span>
+                        </li>
+                      <?php endforeach; ?>
+                    </ol>
+                  </details>
+                </td>
               </tr>
             <?php endforeach; ?>
-            <?php if (!$events): ?>
-              <tr><td colspan="3" class="empty-table">Nenhum evento registrado.</td></tr>
+            <?php if (!$visitorActivity): ?>
+              <tr><td colspan="5" class="empty-table">Nenhuma atividade registrada.</td></tr>
             <?php endif; ?>
           </tbody>
         </table>

@@ -425,6 +425,71 @@ th {
   background: rgba(124, 232, 173, .10);
   font-weight: 750;
 }
+.panel-description {
+  margin: 7px 0 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.visitor-name { white-space: nowrap; }
+.visitor-progress { min-width: 100px; }
+.visitor-progress > strong { display: block; margin-bottom: 6px; }
+.progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--secondary);
+}
+.progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.visitor-note {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.visitor-badge {
+  display: inline-flex;
+  padding: 5px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.visitor-badge.yes {
+  color: var(--primary);
+  background: rgba(124, 232, 173, .10);
+}
+.visitor-badge.no {
+  color: var(--muted-foreground);
+  background: rgba(139, 153, 172, .10);
+}
+.visitor-details { min-width: 150px; }
+.visitor-details summary {
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.visitor-event-list {
+  display: grid;
+  gap: 7px;
+  min-width: 300px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.visitor-event-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.visitor-event-list li span:last-child { text-align: right; }
 .empty-table { text-align: center; color: var(--muted-foreground); }
 .heading-actions { gap: 8px; }
 .toast { margin-bottom: 18px; padding: 12px 14px; border-radius: 9px; font-size: 12px; }
