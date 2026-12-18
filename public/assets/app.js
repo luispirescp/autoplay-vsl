@@ -120,24 +120,25 @@
       });
     });
     previewUnmuteOverlay.addEventListener('click', function () {
+      previewVideo.loop = false;
+      previewVideo.currentTime = 0;
       previewVideo.muted = false;
-      if (previewVideo.paused) {
-        previewVideo.play().then(updatePreview).catch(function (error) {
-          previewVideo.muted = true;
-          updatePreview();
-          console.warn('Preview playback with sound was blocked.', error);
-        });
-      } else {
+      previewVideo.play().then(updatePreview).catch(function (error) {
+        previewVideo.muted = true;
+        previewVideo.loop = true;
         updatePreview();
-      }
+        console.warn('Preview playback with sound was blocked.', error);
+      });
     });
     autoplayMutedInput.addEventListener('change', function () {
       if (autoplayMutedInput.checked) {
         previewVideo.muted = true;
+        previewVideo.loop = true;
         previewVideo.play().catch(function (error) {
           console.warn('Muted autoplay in the preview was blocked.', error);
         });
       } else {
+        previewVideo.loop = false;
         previewVideo.pause();
         previewVideo.muted = false;
       }
@@ -150,6 +151,7 @@
 
     if (autoplayMutedInput.checked) {
       previewVideo.muted = true;
+      previewVideo.loop = true;
       previewVideo.play().catch(function (error) {
         console.warn('Muted autoplay in the preview was blocked.', error);
       });

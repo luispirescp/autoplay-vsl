@@ -29,6 +29,7 @@
 
   const sent = new Set();
   let lastHeartbeat = 0;
+  let trackingStarted = !window.AUTOPLAYER.autoplayMuted;
 
   function send(eventType, position, duration) {
     fetch('/api/event', {
@@ -49,20 +50,28 @@
   const unmuteTitle = unmuteOverlay ? unmuteOverlay.querySelector('[data-unmute-title]') : null;
   if (unmuteOverlay) {
     unmuteOverlay.addEventListener('click', function () {
+      video.loop = false;
+      video.currentTime = 0;
       video.muted = false;
-      send('unmute_click', video.currentTime, video.duration);
+      trackingStarted = true;
+      ['quarter', 'half', 'three_quarters', 'complete'].forEach(function (eventType) {
+        sent.delete(eventType);
+      });
+      lastHeartbeat = 0;
+      send('unmute_click', 0, video.duration);
 
-      if (video.paused) {
-        video.play().then(function () {
-          unmuteOverlay.hidden = true;
-        }).catch(function (error) {
-          video.muted = true;
-          if (unmuteTitle) unmuteTitle.textContent = 'Clique para começar';
-          console.error('Unable to start the VSL with sound.', error);
-        });
-      } else {
+      video.play().then(function () {
         unmuteOverlay.hidden = true;
-      }
+      }).catch(function (error) {
+        trackingStarted = false;
+        video.muted = true;
+        video.loop = true;
+        if (unmuteTitle) unmuteTitle.textContent = 'Clique para começar';
+        video.play().catch(function (mutedError) {
+          console.warn('Muted playback could not resume after the sound prompt was blocked.', mutedError);
+        });
+        console.error('Unable to start the VSL with sound.', error);
+      });
     });
   }
 
@@ -92,10 +101,12 @@
   });
 
   video.addEventListener('pause', function () {
-    if (!video.ended) send('pause', video.currentTime, video.duration);
+    if (trackingStarted && !video.ended) send('pause', video.currentTime, video.duration);
   });
 
   video.addEventListener('timeupdate', function () {
+    if (!trackingStarted) return;
+
     const duration = video.duration || 0;
     const progress = duration ? video.currentTime / duration : 0;
     const stages = [
@@ -117,7 +128,7 @@
   });
 
   setInterval(function () {
-    if (!video.paused) {
+    if (trackingStarted && !video.paused) {
       const now = Date.now();
       if (now - lastHeartbeat > 30000) {
         send('heartbeat', video.currentTime, video.duration);
@@ -128,6 +139,7 @@
 
   if (window.AUTOPLAYER.autoplayMuted) {
     video.muted = true;
+    video.loop = true;
     video.play().catch(function (error) {
       if (unmuteTitle) unmuteTitle.textContent = 'Clique para começar';
       console.warn('Muted autoplay was blocked; waiting for the visitor to click the sound prompt.', error);

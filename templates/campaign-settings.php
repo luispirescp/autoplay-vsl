@@ -56,7 +56,7 @@
             <small>Será exibida acima do vídeo.</small>
           </label>
           <label class="appearance-toggle">
-            <span><strong>Iniciar vídeo sem som</strong><small>Começa sem áudio; o aviso permite ativar o som. O evento play é registrado no início.</small></span>
+            <span><strong>Iniciar vídeo sem som</strong><small>O vídeo fica mudo em loop atrás do aviso. Ao clicar, reinicia do zero com som. O progresso só conta depois do clique.</small></span>
             <input id="player-autoplay-muted" name="player_autoplay_muted" type="checkbox" value="1" <?= (int) $campaign['player_autoplay_muted'] ? 'checked' : '' ?>>
           </label>
           <label class="appearance-headline">
