@@ -87,6 +87,11 @@ $quartileCounts = [
       </div>
     </section>
 
+    <nav class="campaign-tabs" aria-label="Navegação da campanha">
+      <a class="active" href="/campaign/<?= safe_html($campaign['slug']) ?>" aria-current="page">Analytics</a>
+      <a href="/campaign/<?= safe_html($campaign['slug']) ?>/settings">Configurações do vídeo</a>
+    </nav>
+
     <?php if (!empty($_SESSION['flash'])): ?>
       <div class="toast <?= safe_html($_SESSION['flash']['type']) ?>"><?= safe_html($_SESSION['flash']['message']) ?></div>
       <?php unset($_SESSION['flash']); ?>
@@ -98,59 +103,6 @@ $quartileCounts = [
       <article><span>Cliques no checkout</span><strong><?= format_number($checkoutClickCount) ?></strong></article>
       <article><span>Conclusões</span><strong><?= format_number($completionCount) ?></strong></article>
       <article><span>Taxa de conclusão</span><strong><?= $playCount ? round(($completionCount / $playCount) * 100) : 0 ?>%</strong></article>
-    </section>
-
-    <section class="player-appearance-grid">
-      <article class="panel">
-        <div class="panel-heading">
-          <div><p class="eyebrow">PERSONALIZAÇÃO</p><h2>Aparência do player</h2></div>
-        </div>
-        <form class="appearance-form" method="post" action="/campaign/player-settings">
-          <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
-          <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
-          <label class="appearance-color">
-            <span>Cor de destaque</span>
-            <input id="player-color" name="player_color" type="color" value="<?= safe_html($campaign['player_color']) ?>">
-          </label>
-          <label class="appearance-toggle">
-            <span><strong>Bordas arredondadas</strong><small>Suaviza os cantos do vídeo.</small></span>
-            <input id="player-rounded" name="player_rounded" type="checkbox" value="1" <?= (int) $campaign['player_rounded'] ? 'checked' : '' ?>>
-          </label>
-          <label class="appearance-toggle">
-            <span><strong>Efeito de sombra</strong><small>Destaca o player na página.</small></span>
-            <input id="player-shadow" name="player_shadow" type="checkbox" value="1" <?= (int) $campaign['player_shadow'] ? 'checked' : '' ?>>
-          </label>
-          <label class="appearance-toggle">
-            <span><strong>Botão play central</strong><small>Exibe um botão grande sobre o vídeo pausado.</small></span>
-            <input id="player-big-play" name="player_big_play" type="checkbox" value="1" <?= (int) $campaign['player_big_play'] ? 'checked' : '' ?>>
-          </label>
-          <button class="button primary full" type="submit">Salvar aparência</button>
-        </form>
-      </article>
-      <article class="panel">
-        <div class="panel-heading">
-          <div><p class="eyebrow">PRÉVIA</p><h2>Veja como ficará</h2></div>
-        </div>
-        <div class="player-preview-stage">
-          <div
-            class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"
-            style="--player-accent: <?= safe_html($campaign['player_color']) ?>;"
-            data-player-preview
-          >
-            <video data-player-preview-video controls playsinline preload="metadata">
-              <source src="<?= safe_html($campaign['video_url']) ?>">
-              Seu navegador não suporta vídeo HTML5.
-            </video>
-            <button
-              class="big-play-button"
-              type="button"
-              aria-label="Reproduzir prévia"
-              data-player-preview-play
-              <?= (int) $campaign['player_big_play'] ? '' : 'hidden' ?>
-            >▶</button>
-          </div>
-        </div>
-      </article>
     </section>
 
     <section class="analytics-grid">
@@ -182,17 +134,9 @@ $quartileCounts = [
           <div><dt>Status</dt><dd><span class="status"><i></i> Ativa</span></dd></div>
           <div><dt>Player rastreado</dt><dd><code><?= safe_html(base_url() . '/p/' . $campaign['slug']) ?></code></dd></div>
           <div><dt>Arquivo MP4</dt><dd><code><?= safe_html(base_url() . $campaign['video_url']) ?></code></dd></div>
+          <div><dt>Checkout</dt><dd><?= $campaign['checkout_url'] !== '' ? 'Configurado' : 'Não configurado' ?></dd></div>
           <div><dt>Último evento</dt><dd><?= $events ? safe_html((string) $events[0]['created_at']) : 'Nenhum evento' ?></dd></div>
         </dl>
-        <form class="checkout-form" method="post" action="/campaign/checkout">
-          <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
-          <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
-          <label>
-            Checkout Cakto do botão da VSL
-            <input name="checkout_url" type="url" value="<?= safe_html($campaign['checkout_url']) ?>" placeholder="https://pay.cakto.com.br/..." required>
-          </label>
-          <button class="button primary" type="submit">Salvar checkout</button>
-        </form>
       </article>
     </section>
 

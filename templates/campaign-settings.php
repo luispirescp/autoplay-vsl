@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= safe_html($campaign['name']) ?> — Configurações do vídeo</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <?php require __DIR__ . '/partials/nav.php'; ?>
+  <main class="shell">
+    <section class="page-heading">
+      <div>
+        <a class="back-link" href="/campaign/<?= safe_html($campaign['slug']) ?>">← Analytics</a>
+        <h1><?= safe_html($campaign['name']) ?></h1>
+      </div>
+      <button class="copy-button large" type="button" data-copy="<?= safe_html(base_url() . '/p/' . $campaign['slug']) ?>">Copiar player</button>
+    </section>
+
+    <nav class="campaign-tabs" aria-label="Navegação da campanha">
+      <a href="/campaign/<?= safe_html($campaign['slug']) ?>">Analytics</a>
+      <a class="active" href="/campaign/<?= safe_html($campaign['slug']) ?>/settings" aria-current="page">Configurações do vídeo</a>
+    </nav>
+
+    <?php if (!empty($_SESSION['flash'])): ?>
+      <div class="toast <?= safe_html($_SESSION['flash']['type']) ?>"><?= safe_html($_SESSION['flash']['message']) ?></div>
+      <?php unset($_SESSION['flash']); ?>
+    <?php endif; ?>
+
+    <section class="panel settings-checkout">
+      <div class="panel-heading">
+        <div><p class="eyebrow">DESTINO DO BOTÃO</p><h2>Checkout Cakto</h2></div>
+      </div>
+      <form class="checkout-form" method="post" action="/campaign/checkout">
+        <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
+        <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
+        <label>
+          Link de pagamento
+          <input name="checkout_url" type="url" value="<?= safe_html($campaign['checkout_url']) ?>" placeholder="https://pay.cakto.com.br/..." required>
+        </label>
+        <button class="button primary" type="submit">Salvar checkout</button>
+      </form>
+    </section>
+
+    <section class="player-appearance-grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">PERSONALIZAÇÃO</p><h2>Aparência do player</h2></div>
+        </div>
+        <form class="appearance-form" method="post" action="/campaign/player-settings">
+          <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
+          <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
+          <label class="appearance-color">
+            <span>Cor de destaque</span>
+            <input id="player-color" name="player_color" type="color" value="<?= safe_html($campaign['player_color']) ?>">
+          </label>
+          <label class="appearance-toggle">
+            <span><strong>Bordas arredondadas</strong><small>Suaviza os cantos do vídeo.</small></span>
+            <input id="player-rounded" name="player_rounded" type="checkbox" value="1" <?= (int) $campaign['player_rounded'] ? 'checked' : '' ?>>
+          </label>
+          <label class="appearance-toggle">
+            <span><strong>Efeito de sombra</strong><small>Destaca o player na página.</small></span>
+            <input id="player-shadow" name="player_shadow" type="checkbox" value="1" <?= (int) $campaign['player_shadow'] ? 'checked' : '' ?>>
+          </label>
+          <label class="appearance-toggle">
+            <span><strong>Botão play central</strong><small>Exibe um botão grande sobre o vídeo pausado.</small></span>
+            <input id="player-big-play" name="player_big_play" type="checkbox" value="1" <?= (int) $campaign['player_big_play'] ? 'checked' : '' ?>>
+          </label>
+          <button class="button primary full" type="submit">Salvar aparência</button>
+        </form>
+      </article>
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">PRÉVIA</p><h2>Veja como ficará</h2></div>
+        </div>
+        <div class="player-preview-stage">
+          <div
+            class="video-frame<?= (int) $campaign['player_rounded'] ? ' rounded' : '' ?><?= (int) $campaign['player_shadow'] ? ' shadow' : '' ?>"
+            style="--player-accent: <?= safe_html($campaign['player_color']) ?>;"
+            data-player-preview
+          >
+            <video data-player-preview-video controls playsinline preload="metadata">
+              <source src="<?= safe_html($campaign['video_url']) ?>">
+              Seu navegador não suporta vídeo HTML5.
+            </video>
+            <button
+              class="big-play-button"
+              type="button"
+              aria-label="Reproduzir prévia"
+              data-player-preview-play
+              <?= (int) $campaign['player_big_play'] ? '' : 'hidden' ?>
+            >▶</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

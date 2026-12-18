@@ -147,7 +147,7 @@ if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!filter_var($checkoutUrl, FILTER_VALIDATE_URL) || $scheme !== 'https') {
         $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe uma URL HTTPS válida do checkout Cakto.'];
-        header('Location: /campaign/' . rawurlencode($campaign['slug']));
+        header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
         exit;
     }
 
@@ -156,7 +156,7 @@ if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         ['checkout_url' => $checkoutUrl, 'id' => $id]
     );
     $_SESSION['flash'] = ['type' => 'success', 'message' => 'Link do checkout salvo.'];
-    header('Location: /campaign/' . rawurlencode($campaign['slug']));
+    header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
     exit;
 }
 
@@ -173,7 +173,7 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
     $playerColor = trim((string) ($_POST['player_color'] ?? ''));
     if (!preg_match('/^#[0-9a-fA-F]{6}$/', $playerColor)) {
         $_SESSION['flash'] = ['type' => 'error', 'message' => 'Escolha uma cor válida para o player.'];
-        header('Location: /campaign/' . rawurlencode($campaign['slug']));
+        header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
         exit;
     }
 
@@ -193,7 +193,7 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
         ]
     );
     $_SESSION['flash'] = ['type' => 'success', 'message' => 'Aparência do player salva.'];
-    header('Location: /campaign/' . rawurlencode($campaign['slug']));
+    header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
     exit;
 }
 
@@ -266,6 +266,17 @@ if ($path === '/campaigns/create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $_SESSION['flash'] = ['type' => 'success', 'message' => 'Campanha criada com sucesso.'];
     header('Location: /campaign/' . $slug);
+    exit;
+}
+
+if (preg_match('#^/campaign/([a-zA-Z0-9_-]+)/settings$#', $path, $matches)) {
+    $campaign = db()->fetch('SELECT * FROM campaigns WHERE slug = :slug', ['slug' => $matches[1]]);
+    if (!$campaign) {
+        http_response_code(404);
+        require __DIR__ . '/../templates/404.php';
+        exit;
+    }
+    require __DIR__ . '/../templates/campaign-settings.php';
     exit;
 }
 

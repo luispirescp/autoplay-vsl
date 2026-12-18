@@ -106,6 +106,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-size: 12px;
   font-weight: 700;
 }
+.campaign-tabs {
+  display: flex;
+  gap: 8px;
+  margin: -8px 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+.campaign-tabs a {
+  padding: 11px 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 750;
+}
+.campaign-tabs a:hover { color: var(--foreground); }
+.campaign-tabs a.active {
+  border-bottom-color: var(--primary);
+  color: var(--foreground);
+}
 
 .button,
 .copy-button {
@@ -605,6 +624,7 @@ th {
   padding: 18px 22px 22px;
   border-top: 1px solid var(--border);
 }
+.settings-checkout { margin-bottom: 16px; }
 .checkout-form label {
   display: block;
   margin-bottom: 12px;
