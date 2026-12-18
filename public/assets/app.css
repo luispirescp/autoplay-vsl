@@ -402,6 +402,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 0 0 3px rgba(124, 232, 173, .08);
 }
 .appearance-headline small { color: var(--muted-foreground); font-size: 10px; font-weight: 500; }
+.overlay-image-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 500;
+}
+.overlay-image-status img {
+  width: 112px;
+  aspect-ratio: 1.75;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  object-fit: cover;
+}
+.overlay-image-status img[hidden] { display: none; }
 .appearance-select { display: grid; gap: 7px; color: var(--muted-foreground); font-size: 11px; font-weight: 750; }
 .appearance-select select {
   width: 100%;

@@ -68,6 +68,16 @@
             <span>Imagem do aviso (opcional)</span>
             <input id="player-overlay-image" name="player_overlay_image" type="file" accept="image/png,image/jpeg,image/webp">
             <small>JPG, PNG ou WebP, até 5 MB. Recomendamos imagem horizontal; o texto é sobreposto separadamente.</small>
+            <div class="overlay-image-status" data-overlay-image-status>
+              <img
+                <?php if ($campaign['player_overlay_image'] !== ''): ?>src="<?= safe_html($campaign['player_overlay_image']) ?>"<?php endif; ?>
+                alt="Prévia da imagem do aviso"
+                data-overlay-image-status-image
+                <?= $campaign['player_overlay_image'] === '' ? 'hidden' : '' ?>
+              >
+              <span data-overlay-image-status-text><?= $campaign['player_overlay_image'] !== '' ? 'Imagem salva.' : 'Nenhuma imagem salva.' ?></span>
+            </div>
+            <small>Para aparecer sobre o vídeo, ative “Iniciar vídeo sem som”.</small>
           </label>
           <?php if ($campaign['player_overlay_image'] !== ''): ?>
             <label class="appearance-toggle">

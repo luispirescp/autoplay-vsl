@@ -51,6 +51,8 @@
     const previewUnmuteText = preview.querySelector('[data-preview-unmute-text]');
     const previewUnmuteTitle = preview.querySelector('[data-preview-unmute-title]');
     const savedOverlayImage = previewUnmuteImage.getAttribute('src') || '';
+    const overlayImageStatusImage = document.querySelector('[data-overlay-image-status-image]');
+    const overlayImageStatusText = document.querySelector('[data-overlay-image-status-text]');
     let overlayImagePreviewUrl = '';
 
     function updatePreview() {
@@ -77,14 +79,23 @@
         overlayImagePreviewUrl = URL.createObjectURL(selectedFile);
         previewUnmuteImage.src = overlayImagePreviewUrl;
         previewUnmuteImage.hidden = false;
+        overlayImageStatusImage.src = overlayImagePreviewUrl;
+        overlayImageStatusImage.hidden = false;
+        overlayImageStatusText.textContent = 'Prévia da nova imagem — salve para guardar.';
         if (removeOverlayImageInput) removeOverlayImageInput.checked = false;
       } else {
         if (savedOverlayImage) {
           previewUnmuteImage.src = savedOverlayImage;
+          overlayImageStatusImage.src = savedOverlayImage;
         } else {
           previewUnmuteImage.removeAttribute('src');
+          overlayImageStatusImage.removeAttribute('src');
         }
         previewUnmuteImage.hidden = !savedOverlayImage || Boolean(removeOverlayImageInput && removeOverlayImageInput.checked);
+        overlayImageStatusImage.hidden = !savedOverlayImage || Boolean(removeOverlayImageInput && removeOverlayImageInput.checked);
+        overlayImageStatusText.textContent = removeOverlayImageInput && removeOverlayImageInput.checked
+          ? 'A imagem será removida ao salvar.'
+          : savedOverlayImage ? 'Imagem salva.' : 'Nenhuma imagem salva.';
       }
 
       previewUnmuteCard.classList.toggle('has-image', !previewUnmuteImage.hidden);
