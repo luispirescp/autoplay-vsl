@@ -1,10 +1,15 @@
 <?php
 $playerUrl = base_url() . '/p/' . $campaign['slug'];
 $playerTitle = htmlspecialchars((string) $campaign['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$embedCode = '<div style="position:relative;width:100%;aspect-ratio:16/9"><iframe src="'
+$embedClass = 'autoplayer-embed-' . (int) $campaign['id'];
+$embedCode = '<style>'
+    . '.' . $embedClass . '{position:relative;width:100%;aspect-ratio:16/9;}'
+    . '.' . $embedClass . ' iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}'
+    . '@media(max-width:640px){.' . $embedClass . '{height:85vh;height:85svh;min-height:360px;max-height:860px;aspect-ratio:auto;}}'
+    . '</style><div class="' . $embedClass . '"><iframe src="'
     . htmlspecialchars($playerUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
     . '" title="' . $playerTitle
-    . '" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+    . '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
 
 $events = db()->fetchAll(
     'SELECT session_id, event_type, position_seconds, duration_seconds, created_at
