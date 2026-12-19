@@ -315,12 +315,14 @@
   function revealCheckoutCta() {
     if (!checkoutCta || ctaViewed || (ctaDelaySeconds > 0 && !trackingStarted) || video.currentTime < ctaDelaySeconds) return;
     checkoutCta.hidden = false;
+    checkoutCta.style.removeProperty('display');
     ctaViewed = true;
     send('cta_view', video.currentTime, video.duration);
   }
 
   if (checkoutCta) {
     checkoutCta.hidden = ctaDelaySeconds > 0;
+    checkoutCta.style.display = ctaDelaySeconds > 0 ? 'none' : '';
     checkoutCta.addEventListener('click', function () {
       send('checkout_click', video.currentTime, video.duration);
     });

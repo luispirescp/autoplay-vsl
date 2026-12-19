@@ -831,7 +831,7 @@ th {
   font-weight: 850;
   box-shadow: 0 12px 30px rgba(124, 232, 173, .14);
 }
-.player-cta[hidden] { display: none; }
+.player-cta[hidden] { display: none !important; }
 .player-cta:hover { filter: brightness(1.06); }
 .checkout-form {
   padding: 18px 22px 22px;
