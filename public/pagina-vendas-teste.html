@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Método Movimento Leve | Apresentação</title>
+  <style>
+    :root { color-scheme: light; --ink: #17231e; --muted: #627169; --green: #246b4c; --pale: #edf5ef; --line: #dce7df; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #fbfcfa; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
+    .topbar { padding: 18px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+    .topbar-inner, main, footer { width: min(100% - 40px, 1040px); margin: 0 auto; }
+    .brand { color: var(--green); font-size: 14px; font-weight: 850; letter-spacing: .12em; }
+    .hero { padding: 72px 0 34px; text-align: center; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 800px; margin: 12px auto 16px; font-size: clamp(34px, 6vw, 58px); line-height: 1.08; letter-spacing: -.04em; }
+    .lead { max-width: 660px; margin: 0 auto; color: var(--muted); font-size: clamp(17px, 2.4vw, 20px); }
+    .video-section { padding: 22px 0 54px; }
+    .video-card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 22px 60px rgba(30, 65, 45, .10); }
+    .embed-placeholder { display: grid; place-items: center; min-height: 260px; aspect-ratio: 16 / 9; padding: 24px; color: #dce8df; background: #17231e; text-align: center; }
+    .embed-placeholder strong { display: block; color: #fff; font-size: 18px; }
+    .embed-placeholder span { display: block; margin-top: 6px; color: #c1d0c6; font-size: 14px; }
+    .video-note { margin: 14px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+    .section { padding: 54px 0; border-top: 1px solid var(--line); }
+    .section h2 { margin: 0 0 12px; font-size: clamp(25px, 4vw, 36px); line-height: 1.2; }
+    .section-intro { max-width: 700px; color: var(--muted); }
+    .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    .benefit { padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .benefit strong { display: block; margin-bottom: 6px; }
+    .benefit p { margin: 0; color: var(--muted); font-size: 14px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+    .step-number { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 12px; border-radius: 50%; color: var(--green); background: var(--pale); font-weight: 800; }
+    .step p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+    .faq { display: grid; gap: 12px; margin-top: 22px; }
+    details { padding: 17px 19px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    summary { font-weight: 750; cursor: pointer; }
+    details p { margin-bottom: 0; color: var(--muted); }
+    footer { padding: 28px 0 40px; color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 700px) { .hero { padding-top: 48px; } .benefits, .steps { grid-template-columns: 1fr; } .embed-placeholder { min-height: 200px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner"><span class="brand">MOVIMENTO LEVE</span></div></header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">Apresentação especial</div>
+      <h1>Conheça uma nova forma de incluir movimento na sua rotina</h1>
+      <p class="lead">Assista à apresentação do Método Movimento Leve e veja como ele funciona antes de decidir se é para você.</p>
+    </section>
+
+    <section class="video-section" aria-label="Apresentação em vídeo">
+      <div class="video-card">
+        <!-- Substitua o bloco abaixo pelo código copiado em “Copiar código de incorporação”. -->
+        <div class="embed-placeholder">
+          <div><strong>Cole aqui o código de incorporação da sua campanha</strong><span>Copie o iframe no painel da campanha e substitua este bloco.</span></div>
+        </div>
+      </div>
+      <p class="video-note">O botão do checkout aparece dentro do player no momento configurado para a campanha.</p>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">O método</div>
+      <h2>Uma apresentação clara para você conhecer os detalhes</h2>
+      <p class="section-intro">Use este espaço para explicar, com informações verdadeiras sobre a sua oferta, o que a pessoa vai conhecer no vídeo e para quem o conteúdo foi pensado.</p>
+      <div class="benefits">
+        <article class="benefit"><strong>Conteúdo guiado</strong><p>Apresente como as aulas ou etapas são organizadas e o que a pessoa precisa para começar.</p></article>
+        <article class="benefit"><strong>Ritmo flexível</strong><p>Explique como o produto se encaixa na rotina, incluindo duração e frequência recomendadas.</p></article>
+        <article class="benefit"><strong>Informações transparentes</strong><p>Detalhe o que está incluído, as condições de acesso e como funciona o suporte.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Como conhecer</div>
+      <h2>Veja a apresentação e escolha o próximo passo</h2>
+      <div class="steps">
+        <article class="step"><span class="step-number">1</span><strong>Assista ao vídeo</strong><p>Acompanhe a explicação no player acima.</p></article>
+        <article class="step"><span class="step-number">2</span><strong>Confira os detalhes</strong><p>Veja o conteúdo, o formato e as condições apresentadas.</p></article>
+        <article class="step"><span class="step-number">3</span><strong>Acesse o checkout</strong><p>Quando aparecer, use o botão do player para abrir a página de pagamento.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="eyebrow">Dúvidas</div>
+      <h2>Perguntas frequentes</h2>
+      <div class="faq">
+        <details><summary>Onde faço a inscrição?</summary><p>O botão de checkout aparece dentro do player no tempo definido nas configurações da campanha.</p></details>
+        <details><summary>Posso assistir pelo celular?</summary><p>Sim. O player e esta página se ajustam a telas menores.</p></details>
+        <details><summary>Onde altero esta página?</summary><p>Este arquivo é um modelo de teste. Troque o nome e os textos de exemplo pelos dados reais da sua oferta.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer>Substitua os textos de exemplo pelas informações da sua oferta antes de publicar.</footer>
+</body>
+</html>
