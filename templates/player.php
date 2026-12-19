@@ -67,7 +67,7 @@
       <button id="resume-overlay" class="resume-overlay" type="button" hidden>Continuar assistindo</button>
     </div>
     <?php if (!empty($campaign['checkout_url'])): ?>
-      <a id="checkout-cta" class="player-cta" href="<?= safe_html($campaign['checkout_url']) ?>" rel="noopener" <?= (int) $campaign['cta_delay_seconds'] > 0 ? 'hidden' : '' ?>>
+      <a id="checkout-cta" class="player-cta" href="<?= safe_html($campaign['checkout_url']) ?>" target="_top" rel="noopener" <?= (int) $campaign['cta_delay_seconds'] > 0 ? 'hidden' : '' ?>>
         Continuar para o checkout
       </a>
     <?php endif; ?>

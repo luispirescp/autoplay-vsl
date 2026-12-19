@@ -1,4 +1,11 @@
 <?php
+$playerUrl = base_url() . '/p/' . $campaign['slug'];
+$playerTitle = htmlspecialchars((string) $campaign['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$embedCode = '<div style="position:relative;width:100%;aspect-ratio:16/9"><iframe src="'
+    . htmlspecialchars($playerUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+    . '" title="' . $playerTitle
+    . '" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+
 $events = db()->fetchAll(
     'SELECT session_id, event_type, position_seconds, duration_seconds, created_at
      FROM events WHERE campaign_id = :id ORDER BY created_at DESC',
@@ -82,7 +89,8 @@ $quartileCounts = [
         <h1><?= safe_html($campaign['name']) ?></h1>
       </div>
       <div class="heading-actions">
-        <button class="copy-button large" type="button" data-copy="<?= safe_html(base_url() . '/p/' . $campaign['slug']) ?>">Copiar player</button>
+        <button class="copy-button large" type="button" data-copy="<?= safe_html($playerUrl) ?>">Copiar player</button>
+        <button class="copy-button large" type="button" data-copy="<?= safe_html($embedCode) ?>">Copiar código de incorporação</button>
         <form method="post" action="/campaign/delete" onsubmit="return confirm('Excluir esta campanha e todos os eventos?')">
           <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
           <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
