@@ -994,9 +994,13 @@ th {
     min-height: 32px;
     font-size: 10px;
   }
+  .player-page .player-control-row [data-player-back],
+  .player-page .player-control-row [data-player-forward],
+  .player-page .player-control-row [data-player-current-time],
+  .player-page .player-control-row [data-player-duration],
+  .player-page .player-control-row > span,
   .player-page .player-control-spacer {
-    flex: 1 1 100%;
-    height: 0;
+    display: none;
   }
   .player-page .video-frame.controls-hidden .player-controls {
     opacity: 0;
