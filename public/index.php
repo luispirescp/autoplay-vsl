@@ -64,7 +64,7 @@ if ($path === '/api/event' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $campaignId = (int) ($body['campaign_id'] ?? 0);
     $eventType = trim((string) ($body['event_type'] ?? ''));
-    $allowedEvents = ['play', 'pause', 'progress', 'quarter', 'half', 'three_quarters', 'complete', 'heartbeat', 'checkout_click', 'unmute_click'];
+    $allowedEvents = ['play', 'pause', 'resume', 'seeked', 'progress', 'quarter', 'half', 'three_quarters', 'complete', 'heartbeat', 'cta_view', 'checkout_click', 'unmute_click'];
     if (!$campaignId || !in_array($eventType, $allowedEvents, true)) {
         http_response_code(400);
         header('Content-Type: application/json');
@@ -136,6 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     $checkoutUrl = trim((string) ($_POST['checkout_url'] ?? ''));
+    $ctaTime = trim((string) ($_POST['cta_time'] ?? '00:00'));
     $scheme = strtolower((string) parse_url($checkoutUrl, PHP_URL_SCHEME));
     $campaign = db()->fetch('SELECT id, slug FROM campaigns WHERE id = :id', ['id' => $id]);
 
@@ -151,11 +152,23 @@ if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if (preg_match('/^([0-9]{1,4}):([0-5][0-9])$/D', $ctaTime, $ctaTimeParts) !== 1) {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe o tempo do botão no formato MM:SS, por exemplo 08:12.'];
+        header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
+        exit;
+    }
+
+    $ctaDelaySeconds = (int) $ctaTimeParts[1] * 60 + (int) $ctaTimeParts[2];
+
     db()->execute(
-        'UPDATE campaigns SET checkout_url = :checkout_url WHERE id = :id',
-        ['checkout_url' => $checkoutUrl, 'id' => $id]
+        'UPDATE campaigns SET checkout_url = :checkout_url, cta_delay_seconds = :cta_delay_seconds WHERE id = :id',
+        [
+            'checkout_url' => $checkoutUrl,
+            'cta_delay_seconds' => $ctaDelaySeconds,
+            'id' => $id,
+        ]
     );
-    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Link do checkout salvo.'];
+    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Checkout e tempo do botão salvos.'];
     header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
     exit;
 }

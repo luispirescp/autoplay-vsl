@@ -38,7 +38,21 @@
           Link de pagamento
           <input name="checkout_url" type="url" value="<?= safe_html($campaign['checkout_url']) ?>" placeholder="https://pay.cakto.com.br/..." required>
         </label>
-        <button class="button primary" type="submit">Salvar checkout</button>
+        <label>
+          Exibir botão após (MM:SS)
+          <input
+            name="cta_time"
+            type="text"
+            inputmode="numeric"
+            maxlength="7"
+            pattern="[0-9]{1,4}:[0-5][0-9]"
+            value="<?= sprintf('%02d:%02d', intdiv((int) $campaign['cta_delay_seconds'], 60), (int) $campaign['cta_delay_seconds'] % 60) ?>"
+            placeholder="00:00"
+            required
+          >
+          <small>Ex.: 07:00 ou 08:12. Use 00:00 para deixar o botão visível desde o início.</small>
+        </label>
+        <button class="button primary" type="submit">Salvar checkout e CTA</button>
       </form>
     </section>
 

@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     slug TEXT NOT NULL UNIQUE,
     video_url TEXT NOT NULL,
     checkout_url TEXT NOT NULL DEFAULT '',
+    cta_delay_seconds INTEGER NOT NULL DEFAULT 0,
     player_headline TEXT NOT NULL DEFAULT '',
     player_color TEXT NOT NULL DEFAULT '#7ce8ad',
     player_rounded INTEGER NOT NULL DEFAULT 1,

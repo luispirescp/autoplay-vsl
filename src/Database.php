@@ -122,6 +122,10 @@ function initialize_database(): void
             'mysql' => "VARCHAR(1000) NOT NULL DEFAULT ''",
             'sqlite' => "TEXT NOT NULL DEFAULT ''",
         ],
+        'cta_delay_seconds' => [
+            'mysql' => 'INT UNSIGNED NOT NULL DEFAULT 0',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 0',
+        ],
         'player_headline' => [
             'mysql' => "VARCHAR(180) NOT NULL DEFAULT ''",
             'sqlite' => "TEXT NOT NULL DEFAULT ''",

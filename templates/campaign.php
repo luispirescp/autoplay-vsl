@@ -39,12 +39,15 @@ $visitorActivity = array_slice(array_values($visitorActivity), 0, 20);
 $eventLabels = [
     'play' => 'Iniciou o vídeo',
     'pause' => 'Pausou o vídeo',
+    'resume' => 'Retomou o vídeo',
+    'seeked' => 'Avançou ou voltou no vídeo',
     'progress' => 'Progresso do vídeo',
     'quarter' => 'Assistiu 25%',
     'half' => 'Assistiu 50%',
     'three_quarters' => 'Assistiu 75%',
     'complete' => 'Conclusão (98%)',
     'heartbeat' => 'Reprodução em andamento',
+    'cta_view' => 'Visualizou o botão do checkout',
     'checkout_click' => 'Clicou no checkout',
     'unmute_click' => 'Clicou para ouvir',
 ];
