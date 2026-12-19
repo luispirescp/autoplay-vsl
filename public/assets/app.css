@@ -966,6 +966,8 @@ th {
 @media (max-width: 640px) {
   .player-page .video-frame {
     flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
   }
   .player-page .video-frame video {
     flex: 1 1 auto;
@@ -973,6 +975,7 @@ th {
     height: 0;
     min-height: 0;
     object-fit: contain;
+    border-radius: 12px 12px 0 0;
   }
   .player-page .player-controls {
     position: relative;
@@ -981,7 +984,7 @@ th {
     flex: 0 0 auto;
     width: 100%;
     gap: 0;
-    padding: 6px 8px;
+    padding: 3px 8px;
     background: #101318;
     opacity: 1;
     transform: none;
