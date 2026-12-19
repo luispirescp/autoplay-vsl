@@ -137,6 +137,7 @@ if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     $checkoutUrl = trim((string) ($_POST['checkout_url'] ?? ''));
     $ctaTime = trim((string) ($_POST['cta_time'] ?? '00:00'));
+    $priceInput = trim((string) ($_POST['price'] ?? ''));
     $scheme = strtolower((string) parse_url($checkoutUrl, PHP_URL_SCHEME));
     $campaign = db()->fetch('SELECT id, slug FROM campaigns WHERE id = :id', ['id' => $id]);
 
@@ -158,17 +159,26 @@ if ($path === '/campaign/checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if ($priceInput !== '' && preg_match('/^([0-9]{1,7})(?:[,.]([0-9]{1,2}))?$/D', $priceInput, $priceParts) !== 1) {
+        $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe um preço válido, por exemplo 57,00.'];
+        header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
+        exit;
+    }
+
+    $priceCents = $priceInput === '' ? 0 : (int) $priceParts[1] * 100 + (int) str_pad($priceParts[2] ?? '', 2, '0');
+
     $ctaDelaySeconds = (int) $ctaTimeParts[1] * 60 + (int) $ctaTimeParts[2];
 
     db()->execute(
-        'UPDATE campaigns SET checkout_url = :checkout_url, cta_delay_seconds = :cta_delay_seconds WHERE id = :id',
+        'UPDATE campaigns SET checkout_url = :checkout_url, cta_delay_seconds = :cta_delay_seconds, price_cents = :price_cents WHERE id = :id',
         [
             'checkout_url' => $checkoutUrl,
             'cta_delay_seconds' => $ctaDelaySeconds,
+            'price_cents' => $priceCents,
             'id' => $id,
         ]
     );
-    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Checkout e tempo do botão salvos.'];
+    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Checkout, preço e tempo do botão salvos.'];
     header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
     exit;
 }

@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body class="player-page">
+  <?php
+  $priceCents = (int) ($campaign['price_cents'] ?? 0);
+  $referencePriceCents = intdiv($priceCents * 140 + 50, 100);
+  ?>
   <main class="player-shell" style="--player-accent: <?= safe_html($campaign['player_color']) ?>; --player-width: <?= (int) $campaign['player_width'] ?>%;">
     <?php if ($campaign['player_headline'] !== ''): ?>
       <h1 class="player-headline"><?= safe_html($campaign['player_headline']) ?></h1>
@@ -67,9 +71,17 @@
       <button id="resume-overlay" class="resume-overlay" type="button" hidden>Continuar assistindo</button>
     </div>
     <?php if (!empty($campaign['checkout_url'])): ?>
-      <a id="checkout-cta" class="player-cta" href="<?= safe_html($campaign['checkout_url']) ?>" target="_top" rel="noopener" <?= (int) $campaign['cta_delay_seconds'] > 0 ? 'hidden' : '' ?>>
-        Continuar para o checkout
-      </a>
+      <div id="checkout-offer" class="player-offer" <?= (int) $campaign['cta_delay_seconds'] > 0 ? 'hidden' : '' ?>>
+        <a id="checkout-cta" class="player-cta" href="<?= safe_html($campaign['checkout_url']) ?>" target="_top" rel="noopener">
+          Continuar para o checkout
+        </a>
+        <?php if ($priceCents > 0): ?>
+          <div class="player-price" aria-label="Preço atual">
+            <span class="player-price-old">De R$ <?= number_format(intdiv($referencePriceCents, 100), 0, ',', '.') ?>,<?= sprintf('%02d', $referencePriceCents % 100) ?></span>
+            <strong class="player-price-current">Por R$ <?= number_format(intdiv($priceCents, 100), 0, ',', '.') ?>,<?= sprintf('%02d', $priceCents % 100) ?></strong>
+          </div>
+        <?php endif; ?>
+      </div>
     <?php endif; ?>
   </main>
   <script>

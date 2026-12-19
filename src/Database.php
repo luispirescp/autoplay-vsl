@@ -126,6 +126,10 @@ function initialize_database(): void
             'mysql' => 'INT UNSIGNED NOT NULL DEFAULT 0',
             'sqlite' => 'INTEGER NOT NULL DEFAULT 0',
         ],
+        'price_cents' => [
+            'mysql' => 'BIGINT UNSIGNED NOT NULL DEFAULT 0',
+            'sqlite' => 'INTEGER NOT NULL DEFAULT 0',
+        ],
         'player_headline' => [
             'mysql' => "VARCHAR(180) NOT NULL DEFAULT ''",
             'sqlite' => "TEXT NOT NULL DEFAULT ''",

@@ -34,9 +34,15 @@
       <form class="checkout-form" method="post" action="/campaign/checkout">
         <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
         <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
+        <?php $priceCents = (int) ($campaign['price_cents'] ?? 0); ?>
         <label>
           Link de pagamento
           <input name="checkout_url" type="url" value="<?= safe_html($campaign['checkout_url']) ?>" placeholder="https://pay.cakto.com.br/..." required>
+        </label>
+        <label>
+          Preço atual (R$)
+          <input name="price" type="text" inputmode="decimal" value="<?= $priceCents > 0 ? intdiv($priceCents, 100) . ',' . sprintf('%02d', $priceCents % 100) : '' ?>" placeholder="57,00" autocomplete="off">
+          <small data-price-preview>O preço riscado será calculado automaticamente como 40% acima do preço atual.</small>
         </label>
         <label>
           Exibir botão após (MM:SS)

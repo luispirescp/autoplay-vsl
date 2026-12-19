@@ -310,10 +310,12 @@
   }
 
   const checkoutCta = document.getElementById('checkout-cta');
+  const checkoutOffer = document.getElementById('checkout-offer');
   const ctaDelaySeconds = Math.max(0, Number(window.AUTOPLAYER.ctaDelaySeconds) || 0);
   let ctaViewed = false;
   function revealCheckoutCta() {
     if (!checkoutCta || ctaViewed || (ctaDelaySeconds > 0 && !trackingStarted) || video.currentTime < ctaDelaySeconds) return;
+    if (checkoutOffer) checkoutOffer.hidden = false;
     checkoutCta.hidden = false;
     checkoutCta.style.removeProperty('display');
     ctaViewed = true;
@@ -321,8 +323,7 @@
   }
 
   if (checkoutCta) {
-    checkoutCta.hidden = ctaDelaySeconds > 0;
-    checkoutCta.style.display = ctaDelaySeconds > 0 ? 'none' : '';
+    if (checkoutOffer) checkoutOffer.hidden = ctaDelaySeconds > 0;
     checkoutCta.addEventListener('click', function () {
       send('checkout_click', video.currentTime, video.duration);
     });

@@ -28,6 +28,28 @@
     });
   }
 
+  const priceInput = document.querySelector('input[name="price"]');
+  const pricePreview = document.querySelector('[data-price-preview]');
+  if (priceInput && pricePreview) {
+    const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const updatePricePreview = function () {
+      const raw = priceInput.value.trim().replace(',', '.');
+      if (!raw) {
+        pricePreview.textContent = 'O preço riscado será calculado automaticamente como 40% acima do preço atual.';
+        return;
+      }
+      if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw)) {
+        pricePreview.textContent = 'Digite um valor como 57,00 para calcular o preço riscado.';
+        return;
+      }
+      const cents = Math.round(Number(raw) * 100);
+      const referenceCents = Math.floor(cents * 1.4 + 0.5);
+      pricePreview.textContent = 'Preço riscado calculado: ' + currency.format(referenceCents / 100) + ' (40% acima).';
+    };
+    priceInput.addEventListener('input', updatePricePreview);
+    updatePricePreview();
+  }
+
   const preview = document.querySelector('[data-player-preview]');
   if (preview) {
     const colorInput = document.getElementById('player-color');
