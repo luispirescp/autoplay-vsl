@@ -7,6 +7,11 @@
   const frame = video.parentElement;
   const controls = frame.querySelector('[data-player-controls]');
   const playButton = frame.querySelector('[data-player-play]');
+  const backButton = frame.querySelector('[data-player-back]');
+  const forwardButton = frame.querySelector('[data-player-forward]');
+  const speedInput = frame.querySelector('[data-player-speed]');
+  const pipButton = frame.querySelector('[data-player-pip]');
+  const captionsButton = frame.querySelector('[data-player-captions]');
   const muteButton = frame.querySelector('[data-player-mute]');
   const volumeInput = frame.querySelector('[data-player-volume]');
   const seekInput = frame.querySelector('[data-player-seek]');
@@ -49,6 +54,20 @@
     return String(minutes).padStart(2, '0') + ':' + String(remainingSeconds).padStart(2, '0');
   }
 
+  function updateCaptionsButton() {
+    if (!captionsButton) return;
+    const tracks = Array.from(video.textTracks || []);
+    const captionsTrack = tracks.find(function (track) {
+      return track.kind === 'captions' || track.kind === 'subtitles';
+    });
+    captionsButton.hidden = !captionsTrack;
+    if (captionsTrack) {
+      const enabled = captionsTrack.mode === 'showing';
+      captionsButton.textContent = enabled ? 'CC ✓' : 'CC';
+      captionsButton.setAttribute('aria-label', enabled ? 'Desativar legendas' : 'Ativar legendas');
+    }
+  }
+
   function updatePlaybackControls() {
     const isPaused = video.paused || video.ended;
     if (playButton) {
@@ -62,6 +81,7 @@
       muteButton.setAttribute('aria-label', isMuted ? 'Ativar áudio' : 'Silenciar');
     }
     if (volumeInput) volumeInput.value = String(video.volume);
+    if (speedInput) speedInput.value = String(video.playbackRate);
     if (fullscreenButton) {
       const isFullscreen = document.fullscreenElement === frame;
       fullscreenButton.setAttribute('aria-label', isFullscreen ? 'Sair da tela cheia' : 'Tela cheia');
@@ -79,6 +99,14 @@
       seekInput.disabled = duration <= 0;
       seekInput.setAttribute('aria-valuetext', formatTime(currentTime) + ' / ' + (duration > 0 ? formatTime(duration) : '--:--'));
     }
+  }
+
+  function seekBy(offset) {
+    const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
+    video.currentTime = Math.max(0, Math.min(duration, (video.currentTime || 0) + offset));
+    lastTrackedPosition = video.currentTime;
+    updateTimeline();
+    if (trackingStarted) send('seeked', video.currentTime, video.duration);
   }
 
   function togglePlayback() {
@@ -102,6 +130,43 @@
   }
 
   if (playButton) playButton.addEventListener('click', togglePlayback);
+  if (backButton) backButton.addEventListener('click', function () { seekBy(-10); });
+  if (forwardButton) forwardButton.addEventListener('click', function () { seekBy(10); });
+  if (speedInput) {
+    speedInput.addEventListener('change', function () {
+      const speed = Number(speedInput.value);
+      if ([1, 1.25, 1.5, 2].includes(speed)) video.playbackRate = speed;
+    });
+  }
+  if (captionsButton) {
+    captionsButton.hidden = true;
+    captionsButton.addEventListener('click', function () {
+      const captionsTrack = Array.from(video.textTracks || []).find(function (track) {
+        return track.kind === 'captions' || track.kind === 'subtitles';
+      });
+      if (captionsTrack) {
+        captionsTrack.mode = captionsTrack.mode === 'showing' ? 'disabled' : 'showing';
+        updateCaptionsButton();
+      }
+    });
+    video.addEventListener('loadedmetadata', updateCaptionsButton);
+  }
+  if (pipButton) {
+    const supportsPictureInPicture = Boolean(document.pictureInPictureEnabled && video.requestPictureInPicture)
+      || Boolean(video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode('picture-in-picture'));
+    pipButton.hidden = !supportsPictureInPicture;
+    pipButton.addEventListener('click', function () {
+      if (document.pictureInPictureElement === video) {
+        document.exitPictureInPicture().catch(function (error) { console.error('Unable to exit picture-in-picture.', error); });
+      } else if (video.requestPictureInPicture) {
+        video.requestPictureInPicture().catch(function (error) { console.error('Unable to enter picture-in-picture.', error); });
+      } else if (video.webkitSetPresentationMode) {
+        video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
+      }
+    });
+    video.addEventListener('enterpictureinpicture', function () { pipButton.setAttribute('aria-label', 'Sair do Picture-in-Picture'); });
+    video.addEventListener('leavepictureinpicture', function () { pipButton.setAttribute('aria-label', 'Picture-in-Picture'); });
+  }
   if (bigPlayButton) bigPlayButton.addEventListener('click', togglePlayback);
   video.addEventListener('click', togglePlayback);
   video.addEventListener('contextmenu', function (event) {
@@ -160,10 +225,7 @@
       togglePlayback();
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      const offset = event.key === 'ArrowLeft' ? -5 : 5;
-      video.currentTime = Math.max(0, Math.min(video.duration || Infinity, video.currentTime + offset));
-      lastTrackedPosition = video.currentTime;
-      if (trackingStarted) send('seeked', video.currentTime, video.duration);
+      seekBy(event.key === 'ArrowLeft' ? -10 : 10);
     } else if (event.key.toLowerCase() === 'm') {
       video.muted = !video.muted;
       updatePlaybackControls();
@@ -188,7 +250,7 @@
   let lastSavedProgress = 0;
 
   function savePlaybackProgress(force) {
-    if (window.AUTOPLAYER.autoplayMuted || !trackingStarted || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    if (!trackingStarted || !Number.isFinite(video.duration) || video.duration <= 0) return;
     const position = Math.floor(video.currentTime || 0);
     try {
       if (video.ended || position < 5 || video.duration - position < 5) {
@@ -203,12 +265,22 @@
     }
   }
 
+  function getSavedPlaybackPosition() {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return 0;
+    try {
+      const savedPosition = Number(localStorage.getItem(progressKey));
+      return Number.isFinite(savedPosition) && savedPosition >= 5 && savedPosition < video.duration - 5 ? savedPosition : 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
   function restorePlaybackProgress() {
     if (progressRestored || window.AUTOPLAYER.autoplayMuted || !Number.isFinite(video.duration) || video.duration <= 0) return;
     progressRestored = true;
+    const savedPosition = getSavedPlaybackPosition();
     try {
-      const savedPosition = Number(localStorage.getItem(progressKey));
-      if (Number.isFinite(savedPosition) && savedPosition >= 5 && savedPosition < video.duration - 5) {
+      if (savedPosition > 0) {
         video.currentTime = savedPosition;
         lastTrackedPosition = savedPosition;
         lastSavedProgress = savedPosition;
@@ -269,15 +341,16 @@
   if (unmuteOverlay) {
     unmuteOverlay.addEventListener('click', function () {
       video.loop = false;
-      video.currentTime = 0;
-      lastTrackedPosition = 0;
+      const savedPosition = getSavedPlaybackPosition();
+      video.currentTime = savedPosition;
+      lastTrackedPosition = savedPosition;
       video.muted = false;
       trackingStarted = true;
       ['quarter', 'half', 'three_quarters', 'complete'].forEach(function (eventType) {
         sent.delete(eventType);
       });
       lastHeartbeat = 0;
-      send('unmute_click', 0, video.duration);
+      send('unmute_click', savedPosition, video.duration);
 
       video.play().then(function () {
         unmuteOverlay.hidden = true;

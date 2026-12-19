@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     player_autoplay_muted INTEGER NOT NULL DEFAULT 0,
     player_overlay_image TEXT NOT NULL DEFAULT '',
     player_unmute_text TEXT NOT NULL DEFAULT 'Clique para ouvir',
+    player_captions_url TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'active',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

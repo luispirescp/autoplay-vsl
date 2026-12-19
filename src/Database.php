@@ -162,6 +162,10 @@ function initialize_database(): void
             'mysql' => "VARCHAR(100) NOT NULL DEFAULT 'Clique para ouvir'",
             'sqlite' => "TEXT NOT NULL DEFAULT 'Clique para ouvir'",
         ],
+        'player_captions_url' => [
+            'mysql' => "VARCHAR(1000) NOT NULL DEFAULT ''",
+            'sqlite' => "TEXT NOT NULL DEFAULT ''",
+        ],
     ];
 
     foreach ($columnDefinitions as $column => $definitions) {

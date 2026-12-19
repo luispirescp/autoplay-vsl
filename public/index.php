@@ -207,6 +207,22 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
         $unmuteText = 'Clique para ouvir';
     }
 
+    $captionsUrl = trim((string) ($_POST['player_captions_url'] ?? ''));
+    if ($captionsUrl !== '') {
+        $captionsScheme = strtolower((string) parse_url($captionsUrl, PHP_URL_SCHEME));
+        $captionsPath = (string) parse_url($captionsUrl, PHP_URL_PATH);
+        if (
+            strlen($captionsUrl) > 1000
+            || !filter_var($captionsUrl, FILTER_VALIDATE_URL)
+            || $captionsScheme !== 'https'
+            || strtolower(pathinfo($captionsPath, PATHINFO_EXTENSION)) !== 'vtt'
+        ) {
+            $_SESSION['flash'] = ['type' => 'error', 'message' => 'Informe um link HTTPS público para um arquivo de legenda .vtt.'];
+            header('Location: /campaign/' . rawurlencode($campaign['slug']) . '/settings');
+            exit;
+        }
+    }
+
     $playerWidth = (int) ($_POST['player_width'] ?? 0);
     if (!in_array($playerWidth, [70, 85, 100], true)) {
         $_SESSION['flash'] = ['type' => 'error', 'message' => 'Escolha um tamanho válido para o player.'];
@@ -280,7 +296,8 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
              player_width = :player_width,
              player_autoplay_muted = :player_autoplay_muted,
              player_overlay_image = :player_overlay_image,
-             player_unmute_text = :player_unmute_text
+             player_unmute_text = :player_unmute_text,
+             player_captions_url = :player_captions_url
          WHERE id = :id',
         [
             'player_color' => strtolower($playerColor),
@@ -292,6 +309,7 @@ if ($path === '/campaign/player-settings' && $_SERVER['REQUEST_METHOD'] === 'POS
             'player_autoplay_muted' => isset($_POST['player_autoplay_muted']) ? 1 : 0,
             'player_overlay_image' => $overlayImage,
             'player_unmute_text' => $unmuteText,
+            'player_captions_url' => $captionsUrl,
             'id' => $id,
         ]
     );

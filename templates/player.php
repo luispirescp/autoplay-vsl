@@ -16,6 +16,9 @@
     >
       <video id="vsl" controls controlslist="nodownload" playsinline preload="metadata" poster="" tabindex="0" aria-label="Vídeo da VSL" <?= (int) $campaign['player_autoplay_muted'] ? 'muted' : '' ?>>
         <source src="<?= safe_html($campaign['video_url']) ?>">
+        <?php if (!empty($campaign['player_captions_url'])): ?>
+          <track kind="captions" src="<?= safe_html($campaign['player_captions_url']) ?>" srclang="pt-BR" label="Português" default>
+        <?php endif; ?>
         Seu navegador não suporta vídeo HTML5.
       </video>
       <?php if ((int) $campaign['player_big_play']): ?>
@@ -27,10 +30,20 @@
         </div>
         <div class="player-control-row">
           <button data-player-play type="button" aria-label="Reproduzir">▶</button>
+          <button data-player-back type="button" aria-label="Voltar 10 segundos">−10s</button>
+          <button data-player-forward type="button" aria-label="Avançar 10 segundos">+10s</button>
           <span data-player-current-time>00:00</span>
           <span aria-hidden="true">/</span>
           <span data-player-duration>--:--</span>
           <span class="player-control-spacer"></span>
+          <select data-player-speed aria-label="Velocidade de reprodução">
+            <option value="1">1×</option>
+            <option value="1.25">1,25×</option>
+            <option value="1.5">1,5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button data-player-captions type="button" aria-label="Desativar legendas" title="Legendas">CC</button>
+          <button data-player-pip type="button" aria-label="Picture-in-Picture" title="Picture-in-Picture">▣</button>
           <button data-player-mute type="button" aria-label="Silenciar">🔊</button>
           <input data-player-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
           <button data-player-fullscreen type="button" aria-label="Tela cheia">⛶</button>

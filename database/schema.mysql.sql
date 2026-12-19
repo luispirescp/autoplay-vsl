@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     player_autoplay_muted TINYINT(1) NOT NULL DEFAULT 0,
     player_overlay_image VARCHAR(500) NOT NULL DEFAULT '',
     player_unmute_text VARCHAR(100) NOT NULL DEFAULT 'Clique para ouvir',
+    player_captions_url VARCHAR(1000) NOT NULL DEFAULT '',
     status VARCHAR(20) NOT NULL DEFAULT 'active',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

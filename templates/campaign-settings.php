@@ -69,8 +69,13 @@
             <input id="player-headline" name="player_headline" type="text" maxlength="180" value="<?= safe_html($campaign['player_headline']) ?>" placeholder="Uma frase para apresentar seu vídeo">
             <small>Será exibida acima do vídeo.</small>
           </label>
+          <label class="appearance-headline">
+            <span>Legenda WebVTT (opcional)</span>
+            <input name="player_captions_url" type="url" maxlength="1000" value="<?= safe_html($campaign['player_captions_url'] ?? '') ?>" placeholder="https://exemplo.com/legenda.vtt">
+            <small>Informe um link HTTPS público para um arquivo .vtt em português. O servidor da legenda precisa permitir acesso pelo seu site (CORS).</small>
+          </label>
           <label class="appearance-toggle">
-            <span><strong>Iniciar vídeo sem som</strong><small>O vídeo fica mudo em loop atrás do aviso. Ao clicar, reinicia do zero com som. O progresso só conta depois do clique.</small></span>
+            <span><strong>Iniciar vídeo sem som</strong><small>O vídeo fica mudo em loop atrás do aviso. Ao clicar, ativa o som. O progresso só conta depois do clique.</small></span>
             <input id="player-autoplay-muted" name="player_autoplay_muted" type="checkbox" value="1" <?= (int) $campaign['player_autoplay_muted'] ? 'checked' : '' ?>>
           </label>
           <label class="appearance-headline">
