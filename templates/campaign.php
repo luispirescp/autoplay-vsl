@@ -5,7 +5,7 @@ $embedClass = 'autoplayer-embed-' . (int) $campaign['id'];
 $embedCode = '<style>'
     . '.' . $embedClass . '{position:relative;width:100%;aspect-ratio:16/9;}'
     . '.' . $embedClass . ' iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}'
-    . '@media(max-width:640px){.' . $embedClass . '{height:85vh;height:85svh;min-height:360px;max-height:860px;aspect-ratio:auto;}}'
+    . '@media(max-width:640px){.' . $embedClass . '{height:72vh;height:72svh;min-height:360px;max-height:620px;aspect-ratio:auto;}}'
     . '</style><div class="' . $embedClass . '"><iframe src="'
     . htmlspecialchars($playerUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
     . '" title="' . $playerTitle
