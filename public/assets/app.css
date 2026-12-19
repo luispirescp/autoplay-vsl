@@ -790,6 +790,22 @@ th {
 .toast { margin-bottom: 18px; padding: 12px 14px; border-radius: 9px; font-size: 12px; }
 .toast.success { color: var(--primary); background: rgba(124, 232, 173, .10); }
 .toast.error { color: var(--danger); background: rgba(242, 139, 139, .10); }
+.analytics-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+}
+.analytics-tools div { display: grid; gap: 4px; }
+.analytics-tools strong { font-size: 12px; }
+.analytics-tools small { color: var(--muted-foreground); font-size: 11px; }
+.button.danger-outline { border: 1px solid rgba(242, 139, 139, .28); color: var(--danger); background: rgba(242, 139, 139, .08); }
+.button.danger-outline:hover { background: rgba(242, 139, 139, .14); }
 
 .login-page {
   min-height: 100vh;
@@ -890,6 +906,7 @@ th {
   .page-heading h1 { font-size: 26px; }
   .campaign-grid,
   .analytics-grid { grid-template-columns: 1fr; }
+  .analytics-tools { align-items: flex-start; flex-direction: column; }
   .player-appearance-grid { grid-template-columns: 1fr; }
   .player-controls { padding: 28px 10px 9px; }
   .player-control-row { gap: 6px; font-size: 11px; }

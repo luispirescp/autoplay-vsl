@@ -430,6 +430,21 @@ if (preg_match('#^/campaign/([a-zA-Z0-9_-]+)$#', $path, $matches)) {
     exit;
 }
 
+if ($path === '/campaign/analytics/clear' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = (int) ($_POST['id'] ?? 0);
+    $campaign = db()->fetch('SELECT id, slug FROM campaigns WHERE id = :id', ['id' => $id]);
+    if (!$campaign) {
+        http_response_code(404);
+        require __DIR__ . '/../templates/404.php';
+        exit;
+    }
+
+    db()->execute('DELETE FROM events WHERE campaign_id = :id', ['id' => $id]);
+    $_SESSION['flash'] = ['type' => 'success', 'message' => 'As métricas desta campanha foram limpas.'];
+    header('Location: /campaign/' . rawurlencode($campaign['slug']));
+    exit;
+}
+
 if ($path === '/campaign/delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     $campaign = db()->fetch('SELECT * FROM campaigns WHERE id = :id', ['id' => $id]);

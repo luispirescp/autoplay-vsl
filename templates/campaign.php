@@ -114,6 +114,18 @@ $quartileCounts = [
       <?php unset($_SESSION['flash']); ?>
     <?php endif; ?>
 
+    <section class="analytics-tools">
+      <div>
+        <strong>Começar uma nova medição</strong>
+        <small>Limpa visualizações, cliques e retenção somente desta campanha.</small>
+      </div>
+      <form method="post" action="/campaign/analytics/clear" onsubmit="return confirm('Limpar todas as visualizações, cliques e eventos desta campanha? O vídeo e as configurações serão mantidos.')">
+        <input type="hidden" name="csrf" value="<?= safe_html($_SESSION['csrf']) ?>">
+        <input type="hidden" name="id" value="<?= (int) $campaign['id'] ?>">
+        <button class="button danger-outline" type="submit">Limpar métricas</button>
+      </form>
+    </section>
+
     <section class="kpi-grid">
       <article><span>Visitantes únicos</span><strong><?= format_number($visitorCount) ?></strong></article>
       <article><span>Reproduções</span><strong><?= format_number($playCount) ?></strong></article>
